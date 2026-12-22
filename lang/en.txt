@@ -1097,7 +1097,7 @@ uisize.toast = UI size {n} %
 
 # Controls
 ui.key.press = Press shortcut…
-ui.key.esc_cancel = Esc to cancel
+ui.key.esc_cancel = Esc cancels · Backspace deletes
 ui.key.row_slot = {label} · {name}
 ui.key.press_a = Press a shortcut…
 ui.key.none = None

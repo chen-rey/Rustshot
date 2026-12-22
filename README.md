@@ -16,6 +16,18 @@
 **Tiny yet powerful, beautiful, open-source and cross-platform tool for
 screenshots, editing and video capture.** Windows, Linux and macOS.
 
+> **Fork notice:** this is a fork of
+> [**nappsllc/Rustshot**](https://github.com/nappsllc/Rustshot), created
+> and developed by **Denis Platonov** ([@denitonov](https://github.com/denitonov),
+> nappsllc) — all credit for Rustshot itself goes to the original developer. This fork (by
+> [chen-rey](https://github.com/chen-rey)) only fixes upstream issues that
+> were still open: deleting a hotkey from the GUI (#1), elements being
+> grabbed by drawing tools (#3), and a pen-size brush circle (#4).
+> Print Screen support (#2) already exists upstream via
+> **Settings › Capture › Use Win+Shift+S and Print Screen**. The original
+> Apache-2.0 license and attribution are unchanged; please star and
+> support the [original project](https://github.com/nappsllc/Rustshot).
+
 - **Under 3 MB, one file.** A single native executable with no runtime,
   no GUI toolkit and no web view. Every pixel of the overlay is drawn by
   Rustshot's own anti-aliased renderer. Language files and the camera's
@@ -104,9 +116,9 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   picture in the Edit window, where the crop can be undone or widened
   again later.
 - Annotations stay editable objects. Select, move, resize, restyle,
-  restack and duplicate them, with snapping and unlimited undo. With any
-  drawing tool, point at an object and drag it to move it or click it to
-  select it; hold <kbd>Ctrl</kbd> to draw over it instead.
+  restack and duplicate them, with snapping and unlimited undo. With the
+  select tool (or no tool), point at an object and drag it to move it or
+  click it to select it; a drawing tool always draws, even over an object.
 - Right-click opens a color ring.
 - The Edit window (from History or the thumbnail) zooms the picture and
   edits it, all undoable and non-destructive: rotate, flip, resize
@@ -333,7 +345,7 @@ changes the default itself; to go back, pick the Snipping Tool there.
 | Text mode: copy the words / select all / leave | <kbd>Ctrl</kbd>+<kbd>C</kbd> (or <kbd>Enter</kbd>) / <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd> |
 | Text: bold / italic / underline (while typing) | <kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>Ctrl</kbd>+<kbd>I</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd> |
 | Undo / Redo | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> (or <kbd>Ctrl</kbd>+<kbd>Y</kbd>) |
-| Move an object / draw over it (drawing tools) | drag it / <kbd>Ctrl</kbd>+drag |
+| Move an object (select tool) / draw over it (drawing tools) | drag it / drag |
 | Delete / Duplicate selected objects | <kbd>Del</kbd> (or <kbd>Backspace</kbd>) / <kbd>Ctrl</kbd>+<kbd>D</kbd> |
 | Bring to front / Send to back | <kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>[</kbd> |
 | Select the whole screen / Toggle the palette | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Space</kbd> |
