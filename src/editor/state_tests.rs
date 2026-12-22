@@ -1251,7 +1251,7 @@ fn rec_phase(a: &App) -> Option<rec_ui::Phase> {
     a.rec.as_ref().map(|r| r.phase())
 }
 
-/// The Record button (or the mode switch, or 2) turns video mode on: the
+/// The mode switch (or More › Record video, or 2) turns video mode on: the
 /// setup panel replaces the toolbar, centred under the selection; its
 /// choices start a recording of the selection (physical px).
 #[cfg(windows)]
@@ -1259,7 +1259,7 @@ fn rec_phase(a: &App) -> Option<rec_ui::Phase> {
 fn record_panel_choices_start_a_recording() {
     let mut a = app(Some(r(100.0, 100.0, 600.0, 400.0)));
     a.kind = RunKind::Daemon;
-    let (x, y) = button(&mut a, Act::Record);
+    let (x, y) = item(&mut a, |k| matches!(k, toolbar::Kind::Mode { video: true, .. }));
     click(&mut a, x, y);
     assert!(ed(&mut a).rec.open && !ed(&mut a).palette_open);
     let m = a.mouse;

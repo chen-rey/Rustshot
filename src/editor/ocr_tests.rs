@@ -98,9 +98,12 @@ fn copy_text_button_says_why_it_failed() {
         |_| Err(crate::ocr::OcrError::NoTesseract),
         |a| {
             let _ = a.frame(); // lays the toolbar out
-            let tb = edit_of(a).toolbar.as_ref().expect("toolbar");
-            let b = tb.items.iter().find(|i| i.kind == toolbar::Kind::Btn(Act::CopyText)).expect("Copy text button").r;
+            // Copy text lives in the More menu now.
+            let b = edit_of(a).toolbar.as_ref().expect("toolbar").items.iter().find(|i| i.kind == toolbar::Kind::Btn(Act::More)).expect("More button").r;
             click(a, (b.x + b.w / 2.0) as i32, (b.y + b.h / 2.0) as i32);
+            let _ = a.frame();
+            let row = edit_of(a).toolbar.as_ref().expect("toolbar").items.iter().find(|i| matches!(i.kind, toolbar::Kind::MenuItem { act: Act::CopyText, .. })).expect("Copy text row").r;
+            click(a, (row.x + row.w / 2.0) as i32, (row.y + row.h / 2.0) as i32);
         },
     );
     assert!(copied.is_empty());
@@ -192,7 +195,7 @@ fn two_copy_texts_in_flight_both_deliver() {
     assert_eq!(texts(&shown), ["Copied text \u{b7} 1 line", "Copied text \u{b7} 1 line"]);
 }
 
-/// Preview PNGs under `RUSTSHOT_PREVIEW_DIR`: the toolbar with Copy text
+/// Preview PNGs under `RUSTSHOT_PREVIEW_DIR`: the toolbar with More
 /// hovered (its tooltip), and the notices it ends with (dark and light).
 #[test]
 #[ignore = "writes preview PNGs; set RUSTSHOT_PREVIEW_DIR"]
@@ -206,7 +209,7 @@ fn render_copy_text_previews() {
         a.focus_tries = u8::MAX;
         super::tests::settled_frame(&mut a);
         let e = edit_of(&mut a);
-        e.hover = e.toolbar.as_ref().unwrap().items.iter().position(|it| it.kind == toolbar::Kind::Btn(Act::CopyText));
+        e.hover = e.toolbar.as_ref().unwrap().items.iter().position(|it| it.kind == toolbar::Kind::Btn(Act::More));
         e.hover_at = Instant::now() - Duration::from_secs(2);
         let img = super::tests::settled_frame(&mut a);
         std::fs::write(dir.join(format!("{tn}-toolbar-copy-text-tip.png")), img.to_png().unwrap()).unwrap();

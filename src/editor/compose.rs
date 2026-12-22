@@ -632,8 +632,6 @@ impl Edit {
     /// draft; the result is `self.scene`. Also records what is drawn for
     /// `stale()` and rebuilds `composed` when objects changed.
     pub(super) fn prepare(&mut self, app_notice: Option<&Toast>, mouse: (i32, i32), now: Instant) {
-        self.slot_long_press(now);
-        self.copy_long_press(now);
         if self.dirty || self.spots_stale() {
             let _p = crate::perf::span(crate::perf::K::Bake);
             self.rebuild();
@@ -687,7 +685,7 @@ impl Edit {
         });
         let busy = !self.tasks.is_empty();
         let save_keys: Vec<String> = toolbar::save_menu().iter().map(|&(a, _)| chrome::act_tip(a, &self.keys).1.join("+")).collect();
-        let slot_keys = toolbar::SLOT_MENU.map(|(a, _)| chrome::act_tip(a, &self.keys).1.join("+"));
+        let more_keys: Vec<String> = toolbar::more_menu(crate::rec_ui::supported() && !busy, false, busy).iter().map(|&(a, _)| chrome::act_tip(a, &self.keys).1.join("+")).collect();
         let copy_menu = self.copy_menu_view();
         if self.pick.is_none() {
             self.assist.pick_at = None;
@@ -718,7 +716,7 @@ impl Edit {
                 fills: tools::has_fill(cur),
                 pick: pv.as_ref(),
                 save_menu: self.save_menu.then_some(save_keys.as_slice()),
-                slot_menu: self.slot_menu.then_some(&slot_keys),
+                more_menu: self.more_menu.then_some(more_keys.as_slice()),
                 copy_menu: copy_menu.as_ref(),
                 freeform: (!busy && self.host.is_none()).then_some(self.snip.freeform),
             })
@@ -730,7 +728,7 @@ impl Edit {
         } else {
             self.mo.bar.snap(0.0);
         }
-        if self.palette_open || self.pick.is_some() || self.save_menu || self.slot_menu || self.snip.copy_menu || self.size_menu {
+        if self.palette_open || self.pick.is_some() || self.save_menu || self.more_menu || self.snip.copy_menu || self.size_menu {
             self.mo.pop.set(1.0, 100, now);
         } else {
             self.mo.pop.snap(0.0);
@@ -821,7 +819,7 @@ impl Edit {
                 let pop_below = tb.pop.is_some_and(|p| toolbar::hit(p, c) && p.y >= tb.bar.y1() - 0.5);
                 match it.kind {
                     toolbar::Kind::Btn(act) | toolbar::Kind::Rainbow(act) | toolbar::Kind::Swatch { act: act @ toolbar::Act::RingPalette, .. } => {
-                        let (label, keys) = chrome::act_tip(toolbar::slot_act(act, self.tool), &self.keys);
+                        let (label, keys) = chrome::act_tip(act, &self.keys);
                         tip = Some(TipUi { anchor: it.r, act, label, keys, area, below: pop_below, k });
                     }
                     // Why the Camera row does nothing: below its switch,
@@ -905,6 +903,9 @@ impl Edit {
         // The save menu open: no tip over it from its own chevron.
         if self.save_menu {
             tip = tip.filter(|t| t.act != Act::SaveMenu);
+        }
+        if self.more_menu {
+            tip = tip.filter(|t| t.act != Act::More);
         }
         // A tip for the mini-toolbar's buttons too.
         if tip.is_none()

@@ -338,7 +338,7 @@ pub fn ring_center(p: Pt, area: FRect, s: f32) -> Pt {
 }
 
 /// The hint's phrases with the keymap's keys: "Drag to select · Ctrl+C
-/// copy · Ctrl+S save · Esc cancel · right-click colors" ("Click a window
+/// copy · Ctrl+S save · Esc cancel · More: extra tools" ("Click a window
 /// or drag to select" while snapping). An unbound action is left out.
 pub fn hint_parts(keys: &Keymap, snap: bool) -> Vec<HintPart> {
     let dot = || HintPart::T(chrome::HINT_DOT.into());
@@ -349,7 +349,7 @@ pub fn hint_parts(keys: &Keymap, snap: bool) -> Vec<HintPart> {
             v.extend([dot(), HintPart::K(chrome::chord_caps(c).join("+")), HintPart::T(word.into())]);
         }
     }
-    v.extend([dot(), HintPart::T(tr!("editor.hint.colors").into())]);
+    v.extend([dot(), HintPart::T(tr!("editor.hint.more").into())]);
     v
 }
 
@@ -523,6 +523,7 @@ impl Edit {
         let c = ring_center(p, area, s);
         self.palette_open = false;
         self.save_menu = false;
+        self.more_menu = false;
         self.assist.ring = Some(Ring { c, press: p, colors, cur, hot: None, held: true, left: false, custom: true });
     }
 

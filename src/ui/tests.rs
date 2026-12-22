@@ -895,7 +895,7 @@ fn primary_button_is_accent_filled() {
         ui.place(r(20.0, 80.0, 100.0, 32.0)).button("s", "Go", false);
     });
     let p = h.img.get_pixel(24, 36);
-    assert_eq!([p[0], p[1], p[2]], [0x8B, 0x93, 0xFF]);
+    assert_eq!([p[0], p[1], p[2]], [0x93, 0xA5, 0xC4]);
     let s = h.img.get_pixel(24, 96);
     assert!(s[2] < 60, "secondary is a faint tint: {s:?}");
 }

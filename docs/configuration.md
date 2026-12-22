@@ -60,7 +60,7 @@ user_colors = ["#f04438", "#ff8a1f", "#ffc532", "#2dc06f", "#19b5d6",
 # style on its own (tool_<id>_size, tool_<id>_color, tool_<id>_fill,
 # tool_text_font, tool_text_style, tool_text_align, tool_callout_font,
 # tool_callout_text_style, tool_callout_style, recent_colors).
-# Settings › Overlay › "Reset tool sizes & colors" clears them.
+# Settings › Editor › "Reset tool sizes & colors" clears them.
 
 # Global hotkeys (Meta = Win, Cmd or Super; "" = none)
 capture_hotkey = "Shift+Meta+X"         # the overlay
@@ -168,7 +168,7 @@ Global hotkey defaults apply to a new `config.toml`; a file that already
 has a key keeps its value. A config saved by 0.1.x may still have
 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (Record) and
 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> (Copy text), which some
-Windows builds reserve; rebind them in Settings › Shortcuts › Global if Rustshot
+Windows builds reserve; rebind them in Settings › Hotkeys › Global if Rustshot
 reports that it could not register one.
 
 ## File-name tokens
@@ -194,7 +194,7 @@ subfolder pattern `/` nests folders (`%Y/%m`) and `..` is dropped.
 ## Remapping editor shortcuts
 
 Every editor key except the arrows, <kbd>Tab</kbd>, the mouse wheel and
-hold-while-drawing modifiers can be remapped in **Settings › Shortcuts ›
+hold-while-drawing modifiers can be remapped in **Settings › Hotkeys ›
 Overlay tools**, **Overlay editing**, **Overlay actions** and **Edit
 window** (one action a row): click a row and press the new keys;
 <kbd>Esc</kbd> cancels, <kbd>Backspace</kbd> unbinds, **Reset to

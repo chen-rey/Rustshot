@@ -333,28 +333,6 @@ impl Edit {
                 .filter(|tb| tb.contains(p))
                 .map(|tb| (tb.act_at(p), tb.index_at(p)));
             let Some((act, idx)) = on_bar else { return false };
-            // The Blur / Invert button: a click picks Blur (on release),
-            // a long press opens the menu with both.
-            let slot = idx
-                .and_then(|i| self.toolbar.as_ref().and_then(|tb| tb.items.get(i)))
-                .is_some_and(|it| it.kind == toolbar::Kind::Btn(Act::Tool(Tool::Blur)));
-            if slot && !self.rec.open {
-                self.pressed = idx;
-                self.slot_menu = false;
-                self.slot_hold = Some(Instant::now());
-                return true;
-            }
-            // Copy text: a click is Copy text (on release), a long press
-            // opens its menu (Select text, Copy all, Redact and its kinds).
-            let copy = idx
-                .and_then(|i| self.toolbar.as_ref().and_then(|tb| tb.items.get(i)))
-                .is_some_and(|it| it.kind == toolbar::Kind::Btn(Act::CopyText));
-            if copy {
-                self.pressed = idx;
-                self.snip.copy_menu = false;
-                self.snip.copy_hold = Some(Instant::now());
-                return true;
-            }
             {
                 self.pressed = idx;
                 if self.text.is_some() {
@@ -446,8 +424,8 @@ impl Edit {
                 return; // already dragging
             }
             self.save_menu = false;
-            if std::mem::take(&mut self.slot_menu) {
-                return; // a press outside the Blur / Invert menu closes it
+            if std::mem::take(&mut self.more_menu) {
+                return; // a press outside the More menu closes it
             }
             if std::mem::take(&mut self.snip.copy_menu) {
                 return; // and outside the Copy text menu
@@ -636,30 +614,7 @@ impl Edit {
     pub(super) fn pointer_up(&mut self) {
         {
             self.pressed = None;
-            // The Blur / Invert button let go before the menu opened: a
-            // click, Blur.
-            if self.slot_hold.take().is_some() {
-                self.apply_act(Act::Tool(Tool::Blur), Pt::new(0.0, 0.0));
-            }
-            // Copy text let go before its menu opened: a click.
-            if self.snip.copy_hold.take().is_some() {
-                self.apply_act(Act::CopyText, Pt::new(0.0, 0.0));
-            }
             end_interaction(self);
-        }
-    }
-
-    /// How long a press on the Blur / Invert button opens its menu.
-    pub(super) const SLOT_HOLD: Duration = Duration::from_millis(400);
-
-    /// The Blur / Invert button held long enough: its menu opens (the
-    /// release then picks nothing).
-    pub(super) fn slot_long_press(&mut self, now: Instant) {
-        if self.slot_hold.is_some_and(|t| now.saturating_duration_since(t) >= Self::SLOT_HOLD) {
-            self.slot_hold = None;
-            self.slot_menu = true;
-            self.palette_open = false;
-            self.save_menu = false;
         }
     }
 
@@ -701,8 +656,11 @@ impl Edit {
             return;
         }
         self.size_menu = false;
-        // A pick from the Blur / Invert menu picks (never toggles off).
-        let from_menu = std::mem::take(&mut self.slot_menu);
+        // A pick from the More menu closes it (the More button itself
+        // toggles it; Copy text options swaps it for the Copy text menu).
+        if act != Act::More {
+            self.more_menu = false;
+        }
         // The Copy text menu closes on a pick (a kind's checkbox keeps it).
         self.snip.copy_menu = false;
         // A tool, video mode or a new selection mode ends Text mode and
@@ -731,7 +689,6 @@ impl Edit {
             }
             // Video mode draws nothing (the recording is live).
             Act::Tool(_) if self.rec.open => {}
-            Act::Tool(t) if from_menu && self.tool == Some(t) => {}
             Act::Tool(t) => {
                 self.finish_callout_edit();
                 // The Edit window always has a tool: off again is Select.
@@ -748,6 +705,14 @@ impl Edit {
             }
             Act::SaveMenu => {
                 self.save_menu = !self.save_menu;
+                self.palette_open = false;
+            }
+            Act::More => {
+                self.more_menu = !self.more_menu;
+                self.palette_open = false;
+            }
+            Act::CopyMenu => {
+                self.snip.copy_menu = true;
                 self.palette_open = false;
             }
             Act::Trim if self.host.is_some() || self.rec.open => {}

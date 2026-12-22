@@ -468,6 +468,7 @@ pub fn upload_configured(cfg: &crate::config::Config) -> bool {
     match crate::s3::Dest::of(cfg) {
         crate::s3::Dest::S3 => crate::s3::Target::from_config(cfg).check().is_ok() && !cfg.s3_access_key_id.trim().is_empty(),
         crate::s3::Dest::Imgur => !cfg.upload_client_id.trim().is_empty(),
+        crate::s3::Dest::None => false,
     }
 }
 
@@ -507,6 +508,9 @@ pub fn upload_recording(file: &std::path::Path, cfg: &crate::config::Config) -> 
     }
     #[cfg(not(test))]
     {
+        if crate::s3::Dest::of(cfg) == crate::s3::Dest::None {
+            return Err(tr!("editor.upload_off").into());
+        }
         if crate::s3::Dest::of(cfg) == crate::s3::Dest::S3 {
             return crate::s3::upload_now(cfg, crate::s3::Source::File(file));
         }
@@ -1348,8 +1352,9 @@ mod tests {
         assert_eq!(n.text, "Saved clip.gif \u{b7} 00:07 \u{b7} 820 KB \u{2014} microphone not recorded: busy");
         assert_eq!(n.kind, ToastKind::Error, "something was left out");
         assert_eq!(NoteAct::ShowInFolder.label(), "Show in folder");
-        assert!(upload_configured(&crate::config::Config::default()));
-        assert!(!upload_configured(&crate::config::Config { upload_client_id: " ".into(), ..Default::default() }));
+        assert!(!upload_configured(&crate::config::Config::default()), "uploads off by default");
+        assert!(upload_configured(&crate::config::Config { upload_destination: "imgur".into(), ..Default::default() }));
+        assert!(!upload_configured(&crate::config::Config { upload_destination: "imgur".into(), upload_client_id: " ".into(), ..Default::default() }));
     }
 
     /// The buttons: 24 px high, 8 px apart, inside the 36 px panel, right

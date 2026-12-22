@@ -618,7 +618,7 @@ fn render_snip_previews() {
         drag(&mut a, word(0, 1), word(1, 1));
         save(&mut a, "text-mode-selected");
         crate::ocr::FAKE_LINES.with(|f| f.set(Some(doc)));
-        // The Copy text menu (a long press).
+        // The Copy text menu (More › Copy text options…).
         let mut a = mk();
         settled_frame(&mut a);
         edit_of(&mut a).snip.copy_menu = true;

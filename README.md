@@ -20,13 +20,49 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
 > [**nappsllc/Rustshot**](https://github.com/nappsllc/Rustshot), created
 > and developed by **Denis Platonov** ([@denitonov](https://github.com/denitonov),
 > nappsllc) — all credit for Rustshot itself goes to the original developer. This fork (by
-> [chen-rey](https://github.com/chen-rey)) only fixes upstream issues that
-> were still open: deleting a hotkey from the GUI (#1), elements being
-> grabbed by drawing tools (#3), and a pen-size brush circle (#4).
+> [chen-rey](https://github.com/chen-rey)) fixes upstream issues that
+> were still open — deleting a hotkey from the GUI (#1), elements being
+> grabbed by drawing tools (#3), and a pen-size brush circle (#4) — and
+> makes the interface simpler and the defaults more private (see
+> [What's different in this fork](#whats-different-in-this-fork)).
 > Print Screen support (#2) already exists upstream via
 > **Settings › Capture › Use Win+Shift+S and Print Screen**. The original
 > Apache-2.0 license and attribution are unchanged; please star and
 > support the [original project](https://github.com/nappsllc/Rustshot).
+
+## What's different in this fork
+
+Everything below is this fork's change; Rustshot itself is Denis
+Platonov's work (see the fork notice above).
+
+- **Upstream fixes:** deleting a hotkey from the GUI (#1), drawing tools
+  no longer grab existing elements (#3), and a brush-size circle for the
+  pen (#4).
+- **A simple toolbar.** The bar keeps only the core tools — Select,
+  Pencil, Arrow, Rectangle, Marker, Text — plus size, fill, color,
+  undo/redo, Copy, Save, **More** and Close. Every other tool and
+  action (Line, Ellipse, Callout, Number, Pixelate, Blur, Invert,
+  Spotlight, Magnify, Ruler, Crop, Quick Redact, Freeform, Trim,
+  Scrolling capture, Copy text and its options, Read QR, Record,
+  Upload, Pin) lives in the **More** menu, still within two clicks.
+  Nothing was removed.
+- **Settings in plain groups:** Capture, Editor, Privacy, Hotkeys and
+  About, with a short Quick start on the About page (main hotkey, Print
+  Screen, the More button, privacy defaults).
+- **Calmer look:** warm charcoal/ivory surfaces, one desaturated slate
+  accent, small consistent corner radii and barely-there shadows.
+- **Private by default for new installs:** History is **off** (turn it
+  on in Settings › Privacy › History; it then keeps 7 days, up to
+  1 GB), uploads are **off** until you pick a destination in
+  Settings › Privacy › Upload (Imgur uploads are visible to anyone with
+  the link — Settings says so before you choose it), recording never
+  shows your keystrokes unless you turn that on, and the daily update
+  check can be turned off in Settings › Editor › General. Existing
+  configs keep their own values; nothing is changed behind your back.
+
+<!-- Screenshot placeholder: replace with a capture of the simple toolbar
+     and the open More menu once a fork build is available to photograph.
+     ![Simple toolbar with the More menu open](docs/screenshots/simple-toolbar.png) -->
 
 - **Under 3 MB, one file.** A single native executable with no runtime,
   no GUI toolkit and no web view. Every pixel of the overlay is drawn by
@@ -110,7 +146,7 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
 - Quick Redact (<kbd>Shift</kbd>+<kbd>R</kbd>): e-mail addresses, phone
   and card numbers, IBANs, IP addresses, URLs with tokens, keys, passwords
   and JWTs are covered with an opaque fill in the surrounding color, all in
-  one undo step (Settings › Overlay › Redact style: Solid, or Blur).
+  one undo step (Settings › Editor › Redact style: Solid, or Blur).
   Long-press Copy text to choose which kinds.
 - Crop (<kbd>C</kbd>): a frame inside the selection, or inside the
   picture in the Edit window, where the crop can be undone or widened
@@ -141,7 +177,7 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   copies all at once.
 
 **QR codes**
-- Read QR code (<kbd>Q</kbd>, or long-press Copy text): every QR code in
+- Read QR code (<kbd>Q</kbd>, or **More › Read QR code**): every QR code in
   the area is decoded on your machine; the toast shows the text with
   **Copy** and, for an http(s) link, **Open link**. Nothing opens until
   you click it.
@@ -155,7 +191,7 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   with a ring. Its background can be blurred (light or strong); the person
   is found on your computer, and no picture leaves it.
 - A 3-2-1 countdown, and pause, mute and discard while recording.
-- *Show clicks & keys* (Settings › Recording, off by default): a ring
+- *Show clicks & keys* (Settings › Editor › Recording, off by default): a ring
   pulses where you click and the last shortcuts show at the bottom
   ("Ctrl + Shift + S"), in the video only. Only chords with
   <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Win</kbd> by default (typed text
@@ -163,7 +199,7 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   password field has (or may have) the focus. It can still show passwords
   typed into terminals, remote desktops, games and some apps, and on Linux
   none are detected. Windows and X11.
-- *Trim after recording* (Settings › Recording › Ask): after Stop, cut the
+- *Trim after recording* (Settings › Editor › Recording › Ask): after Stop, cut the
   start and end on a timeline of thumbnails with a preview, then **Save
   trimmed**. MP4s are cut without re-encoding; GIFs by frames.
 
@@ -175,7 +211,8 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   the thumbnail into another app.
 - Pin a capture on top of every window. Zoom it, fade it and compare
   against it.
-- Upload to Imgur, or to your own S3-compatible bucket (Amazon S3,
+- Upload (off until you pick a destination) to Imgur, or to your own
+  S3-compatible bucket (Amazon S3,
   Cloudflare R2, MinIO, …), with the link copied for you. Images and MP4
   recordings can be uploaded, and you can delete an upload later
   ([Uploads](docs/guide.md#uploads)).
@@ -186,8 +223,9 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   the full capture.
 
 **History**
-- Every capture is kept for 30 days (up to 2 GB) with its annotations
-  still editable.
+- Off by default in this fork. Turned on (Settings › Privacy ›
+  History), every capture is kept for 7 days (up to 1 GB) with its
+  annotations still editable.
 - Search and filter your captures, then reopen one in the Edit window.
 
 **Languages**
@@ -200,11 +238,12 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
   translation. Arabic and Hebrew get a right-to-left layout.
 
 **Settings and the rest**
-- A Settings window in 17 short sections that never scroll: General,
-  Capture, Overlay, Saving, File names, History, Recording, Camera,
-  Upload, S3 storage, six Shortcuts sections (Global, Recording, Overlay
-  tools, Overlay editing, Overlay actions, Edit window: one action a row)
-  and About.
+- A Settings window in 17 short sections that never scroll, grouped
+  **Capture** (Capture, Saving, File names), **Editor** (General,
+  Editor, Recording, Camera), **Privacy** (History, Upload, S3
+  storage) and **Hotkeys** (Global, Recording, Overlay tools, Overlay
+  editing, Overlay actions, Edit window: one action a row), with
+  About — including a short Quick start — at the bottom.
 - Global hotkeys and every editor key can be remapped. On Windows,
   Rustshot can take over <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and
   <kbd>Print Screen</kbd>.
@@ -217,7 +256,10 @@ screenshots, editing and video capture.** Windows, Linux and macOS.
 
 ## Install
 
-Download from the **[latest release](https://github.com/nappsllc/Rustshot/releases/latest)**
+This fork's builds are on its
+**[releases page](https://github.com/chen-rey/Rustshot/releases)**; the
+original project's are on
+**[nappsllc/Rustshot releases](https://github.com/nappsllc/Rustshot/releases/latest)**
 (v0.6.7 sizes shown):
 
 | Platform | File | Size | Notes |
@@ -239,12 +281,15 @@ model (`selfie-<hash8>.bin`, 215 KB). You don't download those yourself:
 Rustshot fetches one language file when it needs it, and the blur model
 only when you turn a camera blur on (macOS 12+ blurs with Vision and
 needs no model). Each is checked against the SHA-256 built into
-Rustshot. Settings › General › *Download language and blur files*
+Rustshot. Settings › Editor › General › *Download language and blur files*
 (`download_data = false`) turns this off; Settings then says which file
 to put where, and `rustshot data` lists them.
 
-> **Unsigned builds.** Releases are not code-signed yet. On Windows,
-> SmartScreen may warn on first run: choose *More info* › *Run anyway*. On
+> **Unsigned builds.** This fork's releases (like upstream's) are not
+> code-signed. On Windows, SmartScreen may warn on first run: choose
+> *More info* › *Run anyway* — only for a file you downloaded from this
+> fork's releases page, and check it against the release's
+> `SHA256SUMS` if in doubt. On
 > macOS, Gatekeeper blocks the first launch ("Rustshot Not Opened"). Move
 > `Rustshot.app` to Applications, try to open it once, then open **System
 > Settings › Privacy & Security**, scroll down and click **Open Anyway**.
@@ -267,9 +312,11 @@ Homebrew, Flathub, Snap Store, AUR) are being set up. See
 2. Press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>. Use <kbd>⌘</kbd>
    instead of <kbd>Win</kbd> on macOS and <kbd>Super</kbd> on Linux.
 3. Drag a region, or click a window.
-4. Annotate it, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> to copy,
-   <kbd>Enter</kbd> or <kbd>Ctrl</kbd>+<kbd>S</kbd> to save, or
-   <kbd>Ctrl</kbd>+<kbd>U</kbd> to upload. <kbd>Esc</kbd> cancels.
+4. Annotate it with the core tools on the bar (everything else is under
+   the **More** button), then press <kbd>Ctrl</kbd>+<kbd>C</kbd> to copy
+   or <kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd> to save.
+   <kbd>Esc</kbd> cancels. Uploads are off until you choose a
+   destination in Settings › Privacy › Upload.
 
 If you launch Rustshot while it is already running, the running copy
 starts a capture, or opens Settings when its tray icon is hidden (or a
@@ -324,7 +371,7 @@ changes the default itself; to go back, pick the Snipping Tool there.
 | Capture a window | <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> |
 | Start or stop recording | <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> |
 | Copy text from an area | <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
-| Read QR code from an area / Repeat the last capture | (unbound; Settings › Shortcuts › Global) |
+| Read QR code from an area / Repeat the last capture | (unbound; Settings › Hotkeys › Global) |
 | Open History | <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> |
 | Quit Rustshot | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> |
 | While recording: pause / mute the microphone / hide the pill | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> / <kbd>M</kbd> / <kbd>H</kbd> |
@@ -367,7 +414,7 @@ changes the default itself; to go back, pick the Snipping Tool there.
 | Effects… / Reset image edits | (unbound; the Image menu) |
 
 On macOS, <kbd>⌘</kbd> works wherever <kbd>Ctrl</kbd> is listed. Every key
-can be remapped in Settings › Shortcuts. The
+can be remapped in Settings › Hotkeys. The
 [user guide](docs/guide.md) covers the Edit window, recording and the
 rest.
 
@@ -398,7 +445,7 @@ rustshot --help
 ```
 
 Capture options: `-p/--path`, `-c/--clip`, `--raw`, `--geometry`,
-`--upload` (to the destination set in Settings › Upload),
+`--upload` (to the destination set in Settings › Privacy › Upload),
 `-d/--delay <ms>`, `-f/--filename <pattern>`,
 `--region WxH+X+Y|all|screenN`, `--noedit`, `--edit`,
 `--accept-on-select`, and `-n/--number` for `screen`. Windows itself
@@ -417,7 +464,8 @@ theme = "auto"                    # "auto", "dark" or "light"
 save_path = ""                    # "" = Pictures/rustshot
 filename_pattern = "%F_%H-%M"
 capture_hotkey = "Shift+Meta+X"   # Meta = Win, Cmd or Super
-history_days = 30
+history = false                  # off by default in this fork
+history_days = 7
 check_updates = true
 download_data = true
 ```
@@ -427,13 +475,17 @@ Every key, the file-name tokens and the `[shortcuts]` table are listed in
 
 ## Privacy
 
-No telemetry and no account. Captures leave your computer only when you
-choose **Upload** (images) or **Copy link** (an MP4 recording), or turn
-on *Upload recordings automatically*. They go to the destination you
-set: Imgur, or your own S3-compatible bucket, whose secret access key
-stays in the OS credential store. History, upload records and settings
-stay on your computer. OCR, QR codes and the camera's background blur
-run on your machine.
+No telemetry and no account. In this fork, History and uploads are off
+by default: a new install keeps no capture history and uploads nothing
+until you turn History on or pick an upload destination in Settings ›
+Privacy. Captures then leave your computer only when you choose
+**Upload** (images) or **Copy link** (an MP4 recording), or turn on
+*Upload recordings automatically*. They go to the destination you set:
+Imgur (anyone with the link can see the upload), or your own
+S3-compatible bucket, whose secret access key stays in the OS
+credential store. History, upload records and settings stay on your
+computer. OCR, QR codes and the camera's background blur run on your
+machine.
 
 Rustshot makes only these requests by itself, all anonymous and to
 GitHub: the daemon's update check (one call to the GitHub Releases API,
@@ -523,7 +575,7 @@ From the v0.6.7 release notes:
   tesseract-ocr`).
 - **Unsigned builds:** see the note under [Install](#install).
 - **Imgur:** Imgur uploads use a shared client ID by default; add your own
-  in Settings › Upload if they're refused.
+  in Settings › Privacy › Upload if they're refused.
 
 The [platform notes](docs/guide.md#platform-notes) cover Wayland and
 mixed-DPI setups.

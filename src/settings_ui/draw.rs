@@ -1,5 +1,6 @@
 //! Painting the Settings window as on the Settings board: the 188 px
-//! rail (17 sections, a Shortcuts group), a 48 px header, the section body
+//! rail (17 sections in Capture / Editor / Privacy / Hotkeys groups,
+//! About at the bottom), a 48 px header, the section body
 //! that fits without scrolling (rows of the board's `.r`: a 12.5/500
 //! label with an 11/400 helper line, controls on the right) and the
 //! footer bar with Open config file and OK / Cancel /
@@ -37,8 +38,8 @@ pub fn viewport() -> FRect {
     FRect { x: RAIL_W, y: HDR_H, w: W as f32 - RAIL_W, h: H as f32 - HDR_H - FOOT_H }
 }
 
-/// The rail: 17 sections and the Shortcuts label need items a little
-/// shorter than the board's 32 px (25, 27 apart).
+/// The rail: 17 sections and four group labels need items a little
+/// shorter than the board's 32 px (25, 27 apart; labels 16).
 pub const RAIL: RailStyle<'static> = RailStyle { item: 25.0, pitch: 27.0, groups: &RAIL_GROUPS };
 
 /// Where the rail's items go (from the top: the title bar names the app).
@@ -339,7 +340,7 @@ fn body(ui: &mut Ui, s: &mut Settings, tok: &Tok, click: &mut Option<Click>) {
             S3_STORAGE => super::upload::s3_section(ui, s, tok, click),
             KEYS_GLOBAL => keys_global(ui, s, tok),
             KEYS_RECORDING => keys_recording(ui, s, tok),
-            ABOUT => about(ui, tok, click),
+            ABOUT => about(ui, s, tok, click),
             _ => {
                 if let Some(page) = page_of(sec) {
                     key_page(ui, s, tok, page);
@@ -645,7 +646,7 @@ fn general(ui: &mut Ui, s: &mut Settings, tok: &Tok) {
         if ui.swatch("accent_custom", custom, f.accent == ACCENT_CUSTOM, tok) {
             f.accent = ACCENT_CUSTOM;
             if f.accent_hex.text.trim().is_empty() {
-                f.accent_hex.set("#8b93ff");
+                f.accent_hex.set("#93a5c4");
             }
             ui.focus.focus("accent_hex");
         }
@@ -1274,7 +1275,7 @@ fn key_page(ui: &mut Ui, s: &mut Settings, tok: &Tok, page: KeyPage) {
 /// row is hidden while the list is empty).
 pub const MORE_APPS: [(&str, &str, &str); 0] = [];
 
-fn about(ui: &mut Ui, tok: &Tok, click: &mut Option<Click>) {
+fn about(ui: &mut Ui, s: &super::Settings, tok: &Tok, click: &mut Option<Click>) {
     let b = ui.bounds();
     let y = ui.cursor_y();
     // Hero: the 72 px mark, the name, the version line, the description.
@@ -1302,6 +1303,20 @@ fn about(ui: &mut Ui, tok: &Tok, click: &mut Option<Click>) {
         ui.text_at(12.0, l, px, ui.px(vy + 16.0 + 4.0 + 9.0 + 18.0 * i as f32), tok.tx2, false);
     }
     ui.space(18.0 + 72.0f32.max(block) + 14.0);
+
+    // Quick start: the main hotkey, Print Screen, the More button and
+    // the privacy defaults, in plain words.
+    ui.sec(tr!("settings.about.quick_start"), tok);
+    let hotkey = chord_text(s.form.capture);
+    let capture_line = if hotkey.is_empty() {
+        tr!("settings.about.quick_capture_none").to_string()
+    } else {
+        tr!("settings.about.quick_capture", hotkey)
+    };
+    note_line(ui, tok, &capture_line, false, Some(2.0));
+    note_line(ui, tok, tr!("settings.about.quick_more"), false, Some(2.0));
+    note_line(ui, tok, tr!("settings.about.quick_privacy"), false, Some(2.0));
+    ui.space(6.0);
 
     // A line, then more from PowerNapps.
     let ly = ui.cursor_y() + 2.0;

@@ -1,6 +1,8 @@
-//! Toolbar model: four button groups, one- or two-row layout, placement
-//! around the selection, the palette popover and hit-testing. Sizes are
-//! logical px from the design spec; `Input::s` scales them to image pixels.
+//! Toolbar model: a simple bar of four button groups (the core tools,
+//! history, size/color, Copy/Save/More/Close), one- or two-row layout,
+//! placement around the selection, the palette popover, the "More"
+//! overflow menu with every secondary tool and action, and hit-testing.
+//! Sizes are logical px; `Input::s` scales them to image pixels.
 
 use super::pick::Part;
 use super::Tool;
@@ -21,8 +23,9 @@ const SEP_LEN: f32 = 16.0;
 /// The size readout: the number, then a preview drawn at the size.
 const VALUE_W: f32 = 76.0;
 /// The busy-mode OK button spans the output buttons it replaces (Copy,
-/// Copy text, Save, Save As, Save to Desktop, Upload, Pin).
-const ACCEPT_W: f32 = 5.0 * BTN + SAVE_MENU_W + 5.0 * IN_GAP;
+/// Save and its chevron; More stays, for the secondary tools), so the
+/// bar keeps its width.
+const ACCEPT_W: f32 = 2.0 * BTN + SAVE_MENU_W + 2.0 * IN_GAP;
 /// The Save split button's chevron (its menu: Save As, Save to Desktop).
 const SAVE_MENU_W: f32 = 16.0;
 /// The save menu: its width and row height (logical px).
@@ -40,10 +43,9 @@ const LABEL_H: f32 = 22.0;
 const LABEL_GAP: f32 = 8.0;
 const LABEL_MIN_ROOM: f32 = 30.0;
 
-/// The tool buttons. Blur and Invert share a slot (the bar keeps its
-/// width): a click picks Blur, a long press opens a menu with both
-/// ([`SLOT_MENU`]), and the slot shows Invert while it is the tool (key I;
-/// [`slot_act`], its tooltip too).
+/// Every tool the bar and the More menu offer, in their old bar order
+/// (the keymap's tool list follows it). Only [`CORE_TOOLS`] sit on the
+/// bar itself; the rest live in the More menu ([`more_menu`]).
 pub const TOOL_ORDER: [Tool; 14] = [
     Tool::Select,
     Tool::Path,
@@ -61,14 +63,16 @@ pub const TOOL_ORDER: [Tool; 14] = [
     Tool::Magnify,
 ];
 
-/// What a toolbar button shows and names with `tool` current: the Blur
-/// slot is Invert while Invert is the tool (a press on it picks Blur).
-pub fn slot_act(act: Act, tool: Option<Tool>) -> Act {
-    match act {
-        Act::Tool(Tool::Blur) if tool == Some(Tool::Invert) => Act::Tool(Tool::Invert),
-        a => a,
-    }
-}
+/// The tools always on the bar: select, draw, point, box, highlight, write.
+/// Everything else is one click away in the More menu.
+pub const CORE_TOOLS: [Tool; 6] = [
+    Tool::Select,
+    Tool::Path,
+    Tool::Arrow,
+    Tool::Rect,
+    Tool::Marker,
+    Tool::Text,
+];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Act {
@@ -169,6 +173,12 @@ pub enum Act {
     /// The Save split button's chevron: the menu with Save As and Save
     /// to Desktop.
     SaveMenu,
+    /// The More button: the overflow menu with the secondary tools and
+    /// actions ([`more_menu`]).
+    More,
+    /// The More menu's "Copy text options…": the Copy text menu (Select
+    /// text, Copy all, Read QR, Redact and its kinds).
+    CopyMenu,
     /// The crop frame on / off (C): Enter crops, Esc leaves it.
     Crop,
     /// Quick Redact (Shift+R): blur the sensitive text OCR finds (in Text
@@ -317,15 +327,15 @@ pub struct Input<'a> {
     /// The save menu while it is open: the keys of its rows
     /// ([`save_menu`]).
     pub save_menu: Option<&'a [String]>,
-    /// The Blur / Invert menu while it is open: their keys.
-    pub slot_menu: Option<&'a [String; 2]>,
-    /// The Copy text menu while it is open.
+    /// The More menu while it is open: its rows' keys ([`more_menu`]).
+    pub more_menu: Option<&'a [String]>,
+    /// The Copy text menu while it is open (from the More menu).
     pub copy_menu: Option<&'a CopyMenu>,
     /// The freeform toggle by the mode switch (`Some(on)`: shown).
     pub freeform: Option<bool>,
 }
 
-/// The Copy text menu (a long press on Copy text): Select text, Copy all
+/// The Copy text menu (More › Copy text options…): Select text, Copy all
 /// text, Redact sensitive text (their keys), then the kinds to redact.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CopyMenu {
@@ -348,7 +358,7 @@ fn place_copy_menu(cm: &CopyMenu, bar: FRect, above: bool, items: &mut Vec<Item>
     let s = inp.s;
     let rows = COPY_MENU.len() as f32 + K::ALL.len() as f32;
     let (pw, ph) = (MENU_W * s, (rows * MENU_ROW + 2.0 * PAD + 2.0 * ROW_GAP + 1.0) * s);
-    let anchor = items.iter().find(|it| it.kind == Kind::Btn(Act::CopyText)).map_or(bar, |it| it.r);
+    let anchor = items.iter().find(|it| it.kind == Kind::Btn(Act::More)).map_or(bar, |it| it.r);
     let (px, py) = place_pop(pw, ph, anchor, bar, above, inp);
     let row = |y: f32| FRect { x: px + PAD * s, y: py + y * s, w: pw - 2.0 * PAD * s, h: MENU_ROW * s };
     let mut y = PAD;
@@ -457,11 +467,13 @@ pub struct Toolbar {
 type Group = Vec<(Kind, bool, f32)>;
 
 fn groups(inp: &Input) -> [Group; 4] {
-    let tools = TOOL_ORDER.iter().map(|t| (Kind::Btn(Act::Tool(*t)), false, BTN)).collect();
+    let tools = CORE_TOOLS.iter().map(|t| (Kind::Btn(Act::Tool(*t)), false, BTN)).collect();
     let history = vec![
         (Kind::Btn(Act::Undo), !inp.can_undo, BTN),
         (Kind::Btn(Act::Redo), !inp.can_redo, BTN),
     ];
+    // Size, the fill toggle (the rectangle's; disabled for tools without
+    // a fill) and the color swatch.
     let size = vec![
         (Kind::Btn(Act::Size(-1)), !inp.sizes, BTN),
         (Kind::Value, !inp.sizes, VALUE_W),
@@ -470,21 +482,14 @@ fn groups(inp: &Input) -> [Group; 4] {
         (Kind::Btn(Act::Palette), !inp.colors, BTN),
     ];
     let mut out: Group = if inp.busy {
-        vec![(Kind::Btn(Act::Accept), false, ACCEPT_W)]
+        vec![(Kind::Btn(Act::Accept), false, ACCEPT_W), (Kind::Btn(Act::More), false, BTN)]
     } else {
-        let mut v = Vec::new();
-        if inp.record {
-            v.push((Kind::Btn(Act::Record), false, BTN));
-        }
-        v.extend([
+        vec![
             (Kind::Btn(Act::Copy), false, BTN),
-            (Kind::Btn(Act::CopyText), false, BTN),
             (Kind::Btn(Act::Save), false, BTN),
             (Kind::Btn(Act::SaveMenu), false, SAVE_MENU_W),
-            (Kind::Btn(Act::Upload), false, BTN),
-            (Kind::Btn(Act::Pin), false, BTN),
-        ]);
-        v
+            (Kind::Btn(Act::More), false, BTN),
+        ]
     };
     out.push((Kind::Btn(Act::Exit), false, BTN));
     [tools, history, size, out]
@@ -584,10 +589,10 @@ pub fn layout(inp: &Input) -> Toolbar {
             texts.extend(keys.iter().cloned());
             Some(place_save_menu(bar, above, &mut items, inp))
         }
-        (None, None, None) => match (inp.slot_menu, inp.copy_menu) {
+        (None, None, None) => match (inp.more_menu, inp.copy_menu) {
             (Some(keys), _) => {
                 texts.extend(keys.iter().cloned());
-                Some(place_slot_menu(bar, above, &mut items, inp))
+                Some(place_more_menu(bar, above, &mut items, inp, false))
             }
             (None, Some(cm)) => {
                 texts.extend(cm.keys.iter().cloned());
@@ -625,24 +630,17 @@ pub fn layout(inp: &Input) -> Toolbar {
     Toolbar { bar, pop, items, wrapped, above, texts, extra, mode, video: false, docked: false }
 }
 
-/// The Edit window's groups: the overlay's tools and Crop, history and
-/// size groups, then Save, Save As, Save to Desktop, Copy, Upload (no
-/// Record, Copy text, Pin or Close: the window has its own).
-/// `room`: the strip's width the buttons have (logical px: the window's,
-/// less what a title bar's window buttons take of it).
-fn docked_groups(inp: &Input, room: f32) -> [Group; 4] {
-    let [mut tools, history, size, _] = groups(inp);
-    tools.push((Kind::Btn(Act::Crop), false, BTN));
+/// The Edit window's groups: the same simple bar as the overlay's (core
+/// tools, history, size/color), then Save with its chevron, Copy and
+/// More (the secondary tools, Crop, the other ways to save and Upload:
+/// [`more_menu`]). No Record, Pin or Close: the window has its own.
+/// `room` is kept for the caller's width question; the simple bar is
+/// narrow enough for the window at its smallest, so nothing folds away.
+fn docked_groups(inp: &Input, _room: f32) -> [Group; 4] {
+    let [tools, history, size, _] = groups(inp);
     let btn = |a: Act| (Kind::Btn(a), false, BTN);
-    let out: Group = [Act::Save, Act::SaveAs, Act::SaveDesktop, Act::Copy, Act::Upload].into_iter().map(btn).collect();
-    let mut gs = [tools, history, size, out];
-    // A window too narrow for them all (the Edit window at its smallest):
-    // Save As and Save to Desktop go into Save's menu (its chevron),
-    // as the overlay's.
-    if row_w(&gs) + 2.0 * DOCK_PAD > room + 0.5 {
-        gs[3] = vec![btn(Act::Save), (Kind::Btn(Act::SaveMenu), false, SAVE_MENU_W), btn(Act::Copy), btn(Act::Upload)];
-    }
-    gs
+    let out: Group = vec![btn(Act::Save), (Kind::Btn(Act::SaveMenu), false, SAVE_MENU_W), btn(Act::Copy), btn(Act::More)];
+    [tools, history, size, out]
 }
 
 /// The width the docked toolbar's buttons take (logical px) in a strip
@@ -679,10 +677,10 @@ pub fn layout_docked(inp: &Input, bar: FRect) -> Toolbar {
             texts.extend(keys.iter().cloned());
             Some(place_save_menu(bar, false, &mut items, inp))
         }
-        (None, None, None) => match (inp.slot_menu, inp.copy_menu) {
+        (None, None, None) => match (inp.more_menu, inp.copy_menu) {
             (Some(keys), _) => {
                 texts.extend(keys.iter().cloned());
-                Some(place_slot_menu(bar, false, &mut items, inp))
+                Some(place_more_menu(bar, false, &mut items, inp, true))
             }
             (None, Some(cm)) => {
                 texts.extend(cm.keys.iter().cloned());
@@ -694,24 +692,95 @@ pub fn layout_docked(inp: &Input, bar: FRect) -> Toolbar {
     Toolbar { bar, pop, items, wrapped: false, above: false, texts, extra: Vec::new(), mode: None, video: false, docked: true }
 }
 
-/// The Blur / Invert button's menu (a long press on it): its two tools.
-pub const SLOT_MENU: [(Act, crate::i18n::Key); 2] = [(Act::Tool(Tool::Blur), key!("tip.blur")), (Act::Tool(Tool::Invert), key!("tip.invert"))];
+/// The More menu's left column: the secondary tools (Blur and Invert
+/// each get their own row now; the ruler joins them).
+const MORE_TOOLS: [(Act, crate::i18n::Key); 10] = [
+    (Act::Tool(Tool::Line), key!("tip.line")),
+    (Act::Tool(Tool::Ellipse), key!("tip.ellipse")),
+    (Act::Tool(Tool::Callout), key!("tip.callout")),
+    (Act::Tool(Tool::Counter), key!("tip.number_ctrl_drag_pointer")),
+    (Act::Tool(Tool::Pixelate), key!("tip.pixelate")),
+    (Act::Tool(Tool::Blur), key!("tip.blur")),
+    (Act::Tool(Tool::Invert), key!("tip.invert")),
+    (Act::Tool(Tool::Spotlight), key!("tip.spotlight")),
+    (Act::Tool(Tool::Magnify), key!("tip.magnify")),
+    (Act::Tool(Tool::Ruler), key!("tip.ruler")),
+];
 
-/// The Blur / Invert menu under (or over) its button, as the save menu.
-fn place_slot_menu(bar: FRect, above: bool, items: &mut Vec<Item>, inp: &Input) -> FRect {
-    let s = inp.s;
-    let (pw, ph) = (SLOT_MENU_W * s, (SLOT_MENU.len() as f32 * MENU_ROW + 2.0 * PAD) * s);
-    let anchor = items.iter().find(|it| it.kind == Kind::Btn(Act::Tool(Tool::Blur))).map_or(bar, |it| it.r);
-    let (px, py) = place_pop(pw, ph, anchor, bar, above, inp);
-    for (i, (act, label)) in SLOT_MENU.into_iter().enumerate() {
-        let r = FRect { x: px + PAD * s, y: py + (PAD + i as f32 * MENU_ROW) * s, w: pw - 2.0 * PAD * s, h: MENU_ROW * s };
-        items.push(Item { kind: Kind::MenuItem { act, label: label.get(), key: i }, r, disabled: false });
+/// The More menu's rows in reading order (the left column, then the
+/// right): the secondary tools, then the secondary actions. The overlay
+/// gets Crop, Quick Redact, Freeform, Trim, Scrolling capture, Copy
+/// text (and its options), Record (where recording works), Upload and
+/// Pin; the Edit window (`docked`) gets Crop, the other ways to save
+/// and Upload instead. Every feature stays within two clicks.
+pub fn more_menu(record: bool, docked: bool, busy: bool) -> Vec<(Act, crate::i18n::Key)> {
+    let mut rows: Vec<(Act, crate::i18n::Key)> = MORE_TOOLS.into_iter().collect();
+    if docked {
+        rows.push((Act::Crop, key!("tip.crop")));
+        rows.extend(save_menu().iter().copied());
+        rows.push((Act::Upload, key!("tip.upload")));
+    } else {
+        rows.extend([
+            (Act::Crop, key!("tip.crop")),
+            (Act::Redact, key!("tip.quick_redact")),
+            (Act::Freeform, key!("tip.freeform_selection")),
+            (Act::Trim, key!("tip.trim_to_content")),
+        ]);
+        if busy {
+            // Export tasks were given up front: no output actions, the
+            // OK button runs them. The tools above still annotate.
+            return rows;
+        }
+        if crate::scroll::supported() {
+            rows.push((Act::Scroll, key!("tip.scroll_capture")));
+        }
+        rows.extend([
+            (Act::CopyText, key!("tip.copy_text")),
+            (Act::CopyMenu, key!("tip.copy_text_options")),
+            (Act::ReadQr, key!("tip.read_qr")),
+        ]);
+        if record {
+            rows.push((Act::Record, key!("tip.record_video")));
+        }
+        rows.extend([(Act::Upload, key!("tip.upload")), (Act::Pin, key!("tip.pin_to_screen"))]);
     }
-    FRect { x: px, y: py, w: pw, h: ph }
+    rows
 }
 
-/// The Blur / Invert menu's width (logical px).
-const SLOT_MENU_W: f32 = 160.0;
+/// How many of [`more_menu`]'s rows form its left column.
+const MORE_LEFT: usize = MORE_TOOLS.len();
+/// One More-menu column's width (logical px).
+const MORE_COL_W: f32 = 220.0;
+
+/// The More menu under (or over) its button: two columns of rows, the
+/// tools on the left, the actions on the right (a separator between).
+fn place_more_menu(bar: FRect, above: bool, items: &mut Vec<Item>, inp: &Input, docked: bool) -> FRect {
+    let s = inp.s;
+    let rows = more_menu(inp.record, docked, inp.busy);
+    let right = rows.len() - MORE_LEFT;
+    let tall = MORE_LEFT.max(right) as f32;
+    let pw = (2.0 * MORE_COL_W + 2.0 * PAD + 1.0 + 2.0 * GROUP_GAP) * s;
+    let ph = (tall * MENU_ROW + 2.0 * PAD) * s;
+    let anchor = items.iter().find(|it| it.kind == Kind::Btn(Act::More)).map_or(bar, |it| it.r);
+    let (px, py) = place_pop(pw, ph, anchor, bar, above, inp);
+    for (i, (act, label)) in rows.into_iter().enumerate() {
+        let (col, row) = if i < MORE_LEFT { (0.0, i) } else { (MORE_COL_W + 1.0 + 2.0 * GROUP_GAP, i - MORE_LEFT) };
+        let r = FRect {
+            x: px + (PAD + col) * s,
+            y: py + (PAD + row as f32 * MENU_ROW) * s,
+            w: MORE_COL_W * s,
+            h: MENU_ROW * s,
+        };
+        items.push(Item { kind: Kind::MenuItem { act, label: label.get(), key: i }, r, disabled: false });
+    }
+    let sep_x = px + (PAD + MORE_COL_W + GROUP_GAP) * s;
+    items.push(Item {
+        kind: Kind::SepV,
+        r: FRect { x: sep_x, y: py + PAD * s, w: s.max(1.0), h: ph - 2.0 * PAD * s },
+        disabled: false,
+    });
+    FRect { x: px, y: py, w: pw, h: ph }
+}
 
 /// The save menu's rows (Share last, where there is a share sheet: see
 /// [`save_menu`]).
@@ -929,7 +998,7 @@ pub fn layout_picker(pv: &PickView, at: Pt, area: FRect, s: f32) -> Toolbar {
         fills: false,
         pick: Some(pv),
         save_menu: None,
-        slot_menu: None,
+        more_menu: None,
         copy_menu: None,
         freeform: None,
     };
@@ -1074,7 +1143,7 @@ mod tests {
             fills: true,
             pick: None,
             save_menu: None,
-            slot_menu: None,
+            more_menu: None,
             copy_menu: None,
             freeform: None,
         }
@@ -1093,9 +1162,70 @@ mod tests {
     fn single_row_metrics() {
         let tb = layout(&inp(r(100.0, 100.0, 1040.0, 300.0)));
         assert!(!tb.wrapped);
-        assert_eq!((tb.bar.w, tb.bar.h), (1023.0, 44.0));
-        // 960 wide (+ the slack) is too narrow for the one row now.
-        assert!(layout(&inp(r(100.0, 100.0, 960.0, 300.0))).wrapped);
+        assert_eq!((tb.bar.w, tb.bar.h), (683.0, 44.0), "the simple bar");
+        // 600 wide (+ the slack) is too narrow for the one row now.
+        assert!(layout(&inp(r(100.0, 100.0, 600.0, 300.0))).wrapped);
+        assert!(!layout(&inp(r(100.0, 100.0, 640.0, 300.0))).wrapped);
+    }
+
+    /// The bar itself holds only the core tools and Copy/Save/More/Close;
+    /// every secondary tool and action is in the More menu instead.
+    #[test]
+    fn simple_bar_holds_only_the_core() {
+        let mut i = inp(r(100.0, 100.0, 1040.0, 300.0));
+        i.record = true;
+        let tb = layout(&i);
+        let btns: Vec<Act> = tb.items.iter().filter_map(|it| match it.kind { Kind::Btn(a) => Some(a), _ => None }).collect();
+        for t in CORE_TOOLS {
+            assert!(btns.contains(&Act::Tool(t)), "{t:?} on the bar");
+        }
+        for a in [Act::Undo, Act::Redo, Act::Palette, Act::Copy, Act::Save, Act::More, Act::Exit] {
+            assert!(btns.contains(&a), "{a:?} on the bar");
+        }
+        for a in [Act::CopyText, Act::Upload, Act::Pin, Act::Record] {
+            assert!(!btns.contains(&a), "{a:?} moved to More");
+        }
+        for t in TOOL_ORDER {
+            if !CORE_TOOLS.contains(&t) {
+                assert!(!btns.contains(&Act::Tool(t)), "{t:?} moved to More");
+            }
+        }
+        // The More menu: the secondary tools, then the actions, Record
+        // included where recording works, not in the Edit window.
+        let rows: Vec<Act> = more_menu(true, false, false).into_iter().map(|(a, _)| a).collect();
+        for t in TOOL_ORDER {
+            if !CORE_TOOLS.contains(&t) {
+                assert!(rows.contains(&Act::Tool(t)), "{t:?} in More");
+            }
+        }
+        for a in [Act::Tool(Tool::Ruler), Act::Crop, Act::Redact, Act::Freeform, Act::Trim, Act::CopyText, Act::CopyMenu, Act::ReadQr, Act::Record, Act::Upload, Act::Pin] {
+            assert!(rows.contains(&a), "{a:?} in More");
+        }
+        let docked: Vec<Act> = more_menu(false, true, false).into_iter().map(|(a, _)| a).collect();
+        for a in [Act::Crop, Act::SaveAs, Act::SaveDesktop, Act::OpenWith, Act::Upload] {
+            assert!(docked.contains(&a), "{a:?} in the Edit window's More");
+        }
+        assert!(!docked.contains(&Act::Record) && !docked.contains(&Act::Pin));
+        assert!(!more_menu(false, false, false).iter().any(|(a, _)| *a == Act::Record), "no Record where it cannot record");
+        let busy: Vec<Act> = more_menu(true, false, true).into_iter().map(|(a, _)| a).collect();
+        assert!(busy.contains(&Act::Tool(Tool::Blur)) && !busy.contains(&Act::Upload) && !busy.contains(&Act::Record), "busy: tools only");
+    }
+
+    /// The More menu opens as two columns over its button; its rows act.
+    #[test]
+    fn more_menu_opens_in_two_columns() {
+        let keys: Vec<String> = more_menu(true, false, false).iter().map(|_| String::new()).collect();
+        let mut i = inp(r(100.0, 100.0, 1040.0, 300.0));
+        i.record = true;
+        i.more_menu = Some(&keys);
+        let tb = layout(&i);
+        let pop = tb.pop.expect("the More menu");
+        assert!(pop.w > 440.0 && pop.y >= tb.bar.y1(), "below the bar: {pop:?}");
+        let row = |a: Act| tb.items.iter().find(|it| matches!(it.kind, Kind::MenuItem { act, .. } if act == a)).expect("menu row").r;
+        assert!(row(Act::Upload).x > row(Act::Tool(Tool::Line)).x, "actions in the right column");
+        assert_eq!(tb.act_at(centre(row(Act::Tool(Tool::Blur)))), Some(Act::Tool(Tool::Blur)));
+        assert_eq!(tb.act_at(centre(row(Act::Pin))), Some(Act::Pin));
+        assert!(tb.contains(centre(pop)));
     }
 
     /// Invert has no size, Pixelate and Invert no color: those controls
@@ -1112,7 +1242,7 @@ mod tests {
             assert!(tb.contains(Pt::new(b.x + 5.0, b.y + 5.0)));
         }
         assert!(tb.items.iter().any(|it| it.kind == Kind::Value && it.disabled));
-        assert_eq!(tb.bar.w, 1023.0, "same width");
+        assert_eq!(tb.bar.w, 683.0, "same width");
     }
 
     #[test]
@@ -1120,7 +1250,7 @@ mod tests {
         let mut i = inp(r(100.0, 100.0, 1040.0, 300.0));
         i.busy = true;
         let tb = layout(&i);
-        assert_eq!(tb.bar.w, 1023.0);
+        assert_eq!(tb.bar.w, 683.0);
         assert!(tb.items.iter().any(|it| it.kind == Kind::Btn(Act::Accept)));
         assert!(!tb.items.iter().any(|it| it.kind == Kind::Btn(Act::Copy)));
     }
@@ -1129,7 +1259,7 @@ mod tests {
     fn wraps_on_narrow_selection() {
         let tb = layout(&inp(r(100.0, 100.0, 440.0, 170.0)));
         assert!(tb.wrapped);
-        assert_eq!((tb.bar.w, tb.bar.h), (565.0, 85.0));
+        assert_eq!((tb.bar.w, tb.bar.h), (389.0, 85.0));
         assert!(tb.items.iter().any(|i| i.kind == Kind::SepH));
         assert!(btn(&tb, Act::Exit).y > btn(&tb, Act::Undo).y, "actions on row 2");
         assert!((btn(&tb, Act::Exit).x1() - (tb.bar.x1() - PAD)).abs() < 1e-3, "row 2 right-aligned");
@@ -1216,18 +1346,19 @@ mod tests {
         i.s = 2.0;
         let tb = layout(&i);
         assert!(!tb.wrapped);
-        assert_eq!(tb.bar.w, 2046.0);
+        assert_eq!(tb.bar.w, 1366.0);
         assert_eq!(btn(&tb, Act::Undo).w, 64.0);
     }
 
-    /// Copy text sits right after Copy and acts like the other outputs.
+    /// Copy, then Save with its chevron, then More, then Close.
     #[test]
-    fn copy_text_follows_copy() {
+    fn outputs_are_copy_save_more_close() {
         let tb = layout(&inp(r(100.0, 100.0, 1040.0, 300.0)));
-        let (c, t) = (btn(&tb, Act::Copy), btn(&tb, Act::CopyText));
-        assert_eq!(c.x1() + IN_GAP, t.x);
-        assert_eq!(t.x1() + IN_GAP, btn(&tb, Act::Save).x);
-        assert_eq!(tb.act_at(centre(t)), Some(Act::CopyText));
+        let (c, m) = (btn(&tb, Act::Copy), btn(&tb, Act::More));
+        assert_eq!(c.x1() + IN_GAP, btn(&tb, Act::Save).x);
+        assert_eq!(btn(&tb, Act::SaveMenu).x1() + IN_GAP, m.x);
+        assert_eq!(m.x1() + IN_GAP, btn(&tb, Act::Exit).x);
+        assert_eq!(tb.act_at(centre(m)), Some(Act::More));
     }
 
     #[test]
@@ -1363,31 +1494,28 @@ mod tests {
     }
 
     #[test]
-    fn record_button_joins_the_outputs() {
+    fn record_lives_in_the_more_menu() {
         let mut i = inp(r(100.0, 100.0, 1090.0, 300.0));
         i.record = true;
         let tb = layout(&i);
-        assert_eq!(tb.bar.w, 1023.0 + BTN + IN_GAP);
-        let rec = btn(&tb, Act::Record);
-        assert_eq!(rec.x1() + IN_GAP, btn(&tb, Act::Copy).x, "first of the output group");
-        assert_eq!(tb.act_at(centre(rec)), Some(Act::Record));
-        // The busy OK mode has no Record button.
+        assert_eq!(tb.bar.w, 683.0, "Record adds no width: it is in More");
+        assert!(!tb.items.iter().any(|it| it.kind == Kind::Btn(Act::Record)));
+        // The mode switch above the selection still offers Video directly.
+        assert!(tb.items.iter().any(|it| it.kind == Kind::Mode { video: true, on: false }));
+        // The busy OK mode keeps More (the tools) but no Record row.
         i.busy = true;
-        assert!(!layout(&i).items.iter().any(|it| it.kind == Kind::Btn(Act::Record)));
+        i.record = false;
+        assert!(layout(&i).items.iter().any(|it| it.kind == Kind::Btn(Act::More)));
     }
 
-    /// Pin to screen ends the output group (after Upload, before Close);
-    /// the busy OK mode has none.
+    /// Pin and Upload are More-menu rows now, not bar buttons.
     #[test]
-    fn pin_button_follows_upload() {
-        let mut i = inp(r(100.0, 100.0, 900.0, 300.0));
-        let tb = layout(&i);
-        let pin = btn(&tb, Act::Pin);
-        assert_eq!(btn(&tb, Act::Upload).x1() + IN_GAP, pin.x);
-        assert!(btn(&tb, Act::Exit).x > pin.x1());
-        assert_eq!(tb.act_at(centre(pin)), Some(Act::Pin));
-        i.busy = true;
-        assert!(!layout(&i).items.iter().any(|it| it.kind == Kind::Btn(Act::Pin)));
+    fn pin_and_upload_live_in_the_more_menu() {
+        let tb = layout(&inp(r(100.0, 100.0, 900.0, 300.0)));
+        for a in [Act::Pin, Act::Upload] {
+            assert!(!tb.items.iter().any(|it| it.kind == Kind::Btn(a)), "{a:?} off the bar");
+            assert!(more_menu(false, false, false).iter().any(|(x, _)| *x == a), "{a:?} in More");
+        }
     }
 
     /// A right-to-left language runs the toolbar right to left: the same

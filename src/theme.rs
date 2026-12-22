@@ -1,4 +1,7 @@
 //! Overlay design tokens (dark + light) and OS light/dark detection.
+//! Warm neutrals (charcoal / ivory) with one desaturated slate accent;
+//! flat surfaces, a whisper of shadow, small consistent radii at the
+//! call sites. Text and muted text keep at least 4.5:1 on the surface.
 
 use crate::config::{self, Config};
 use crate::uifb::C4;
@@ -19,7 +22,7 @@ const fn rgb(hex: u32) -> C4 {
 
 /// Shadow layers as (y offset, spread) in logical px; index 0 is the contact
 /// shadow, 3 the ambient one. Draw 3 → 0.
-pub const SHADOW: [(f32, f32); 4] = [(1.0, 0.0), (3.0, 2.0), (7.0, 5.0), (12.0, 9.0)];
+pub const SHADOW: [(f32, f32); 4] = [(1.0, 0.0), (2.0, 1.0), (4.0, 3.0), (7.0, 5.0)];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Theme {
@@ -58,77 +61,77 @@ pub struct Theme {
 
 pub const DARK: Theme = Theme {
     dark: true,
-    surface: rgba(0x1B1C20, 960),
-    border: rgba(0xFFFFFF, 90),
-    separator: rgba(0xFFFFFF, 100),
-    icon: rgb(0xA3A7B3),
-    icon_hover: rgb(0xECEEF3),
-    bg_hover: rgba(0xFFFFFF, 60),
-    bg_pressed: rgba(0xFFFFFF, 110),
-    field_bg: rgba(0x000000, 220),
-    text: rgb(0xECEEF3),
-    text_muted: rgb(0x9296A3),
-    accent: rgb(0x8B93FF),
-    accent_bg: rgba(0x8B93FF, 180),
-    accent_bg_hover: rgba(0x8B93FF, 240),
-    accent_ring: rgba(0x8B93FF, 300),
-    accent_fg: rgb(0xB7BCFF),
-    tooltip_bg: rgba(0x0E0F12, 970),
-    tooltip_text: rgb(0xF2F3F6),
-    key_bg: rgba(0xFFFFFF, 140),
-    key_text: rgb(0xC4C7D0),
-    danger_bg: rgba(0xFF6B6B, 160),
-    danger_fg: rgb(0xFF8F8F),
-    success: rgb(0x4ADE9A),
-    error: rgb(0xFF7A7A),
-    dim: rgba(0x07080B, 580),
-    rim: rgba(0xFFFFFF, 220),
+    surface: rgba(0x201D1A, 960),
+    border: rgba(0xFFFFFF, 80),
+    separator: rgba(0xFFFFFF, 90),
+    icon: rgb(0xA8A29A),
+    icon_hover: rgb(0xF3EFE8),
+    bg_hover: rgba(0xFFFFFF, 55),
+    bg_pressed: rgba(0xFFFFFF, 100),
+    field_bg: rgba(0x000000, 200),
+    text: rgb(0xF3EFE8),
+    text_muted: rgb(0xA39C92),
+    accent: rgb(0x93A5C4),
+    accent_bg: rgba(0x93A5C4, 180),
+    accent_bg_hover: rgba(0x93A5C4, 240),
+    accent_ring: rgba(0x93A5C4, 300),
+    accent_fg: rgb(0xB9C6DE),
+    tooltip_bg: rgba(0x171410, 970),
+    tooltip_text: rgb(0xF3EFE8),
+    key_bg: rgba(0xFFFFFF, 130),
+    key_text: rgb(0xCFC9BE),
+    danger_bg: rgba(0xE5736B, 150),
+    danger_fg: rgb(0xFF9D94),
+    success: rgb(0x6FBF92),
+    error: rgb(0xF08A80),
+    dim: rgba(0x0D0B09, 580),
+    rim: rgba(0xFFFFFF, 200),
     sel_outer: rgba(0x000000, 400),
     sel_inner: rgba(0x000000, 280),
     handle_halo: rgba(0x000000, 450),
     shadow: [
-        rgba(0x000000, 260),
-        rgba(0x000000, 150),
-        rgba(0x000000, 80),
-        rgba(0x000000, 40),
+        rgba(0x000000, 200),
+        rgba(0x000000, 100),
+        rgba(0x000000, 50),
+        rgba(0x000000, 25),
     ],
 };
 
 pub const LIGHT: Theme = Theme {
     dark: false,
-    surface: rgba(0xFAFAFC, 970),
-    border: rgba(0x000000, 80),
-    separator: rgba(0x000000, 100),
-    icon: rgb(0x5F6473),
-    icon_hover: rgb(0x15171E),
-    bg_hover: rgba(0x000000, 60),
-    bg_pressed: rgba(0x000000, 100),
+    surface: rgba(0xFBF8F2, 970),
+    border: rgba(0x000000, 75),
+    separator: rgba(0x000000, 90),
+    icon: rgb(0x5F5A52),
+    icon_hover: rgb(0x211D18),
+    bg_hover: rgba(0x000000, 50),
+    bg_pressed: rgba(0x000000, 90),
     field_bg: rgb(0xFFFFFF),
-    text: rgb(0x15171E),
-    text_muted: rgb(0x737889),
-    accent: rgb(0x5B63F5),
-    accent_bg: rgba(0x5B63F5, 120),
-    accent_bg_hover: rgba(0x5B63F5, 180),
-    accent_ring: rgba(0x5B63F5, 320),
-    accent_fg: rgb(0x4047D6),
-    tooltip_bg: rgba(0x16171C, 970),
-    tooltip_text: rgb(0xF2F3F6),
+    text: rgb(0x211D18),
+    text_muted: rgb(0x6E675D),
+    accent: rgb(0x4E6390),
+    accent_bg: rgba(0x4E6390, 110),
+    accent_bg_hover: rgba(0x4E6390, 170),
+    accent_ring: rgba(0x4E6390, 320),
+    accent_fg: rgb(0x3E5178),
+    tooltip_bg: rgba(0x211D18, 970),
+    tooltip_text: rgb(0xF3EFE8),
     key_bg: rgba(0xFFFFFF, 140),
-    key_text: rgb(0xC4C7D0),
-    danger_bg: rgba(0xDC2626, 100),
-    danger_fg: rgb(0xC62828),
-    success: rgb(0x1E9E63),
-    error: rgb(0xD64545),
-    dim: rgba(0x07080B, 460),
-    rim: rgba(0x000000, 180),
+    key_text: rgb(0xCFC9BE),
+    danger_bg: rgba(0xC0392B, 90),
+    danger_fg: rgb(0xB3261E),
+    success: rgb(0x2E7D52),
+    error: rgb(0xC0392B),
+    dim: rgba(0x0D0B09, 460),
+    rim: rgba(0x000000, 170),
     sel_outer: rgba(0xFFFFFF, 550),
     sel_inner: rgba(0xFFFFFF, 350),
     handle_halo: rgba(0x000000, 450),
     shadow: [
-        rgba(0x000000, 140),
-        rgba(0x000000, 90),
-        rgba(0x000000, 50),
-        rgba(0x000000, 25),
+        rgba(0x000000, 100),
+        rgba(0x000000, 60),
+        rgba(0x000000, 30),
+        rgba(0x000000, 15),
     ],
 };
 
@@ -187,9 +190,9 @@ pub fn resolve_with(cfg: &Config, probe: impl FnOnce() -> Option<bool>) -> Theme
 }
 
 /// The accent swatches of Settings → General: (name, `ui_color` / dark
-/// shade, light-theme shade). Periwinkle is the theme's own (`ui_color`
-/// empty).
-pub const ACCENTS: [(&str, C4, C4); 2] = [("Teal", rgb(0x5CC8C2), rgb(0x16897F)), ("Amber", rgb(0xF2A65A), rgb(0xB8661A))]; // (the names are ids)
+/// shade, light-theme shade), kept desaturated like the theme's own
+/// slate accent (`ui_color` empty).
+pub const ACCENTS: [(&str, C4, C4); 2] = [("Teal", rgb(0x7FB3AC), rgb(0x2F7A72)), ("Amber", rgb(0xD9A05B), rgb(0x9A621F))]; // (the names are ids)
 
 #[cfg(windows)]
 fn os_prefers_dark() -> Option<bool> {
@@ -282,7 +285,7 @@ mod tests {
 
     #[test]
     fn percent_alpha_rounds() {
-        assert_eq!(rgba(0x1B1C20, 960).a, 245);
+        assert_eq!(rgba(0x201D1A, 960).a, 245);
         assert_eq!(rgba(0, 25).a, 6);
         assert_eq!(rgba(0xABCDEF, 1000), C4::rgb(0xAB, 0xCD, 0xEF));
     }
@@ -301,17 +304,17 @@ mod tests {
     }
 
     #[test]
-    fn default_accent_is_periwinkle() {
-        assert_eq!(resolve_with(&cfg("dark", ""), || None).accent, C4::rgb(0x8B, 0x93, 0xFF));
-        assert_eq!(resolve_with(&cfg("light", ""), || None).accent, C4::rgb(0x5B, 0x63, 0xF5));
+    fn default_accent_is_desaturated_slate() {
+        assert_eq!(resolve_with(&cfg("dark", ""), || None).accent, C4::rgb(0x93, 0xA5, 0xC4));
+        assert_eq!(resolve_with(&cfg("light", ""), || None).accent, C4::rgb(0x4E, 0x63, 0x90));
     }
 
     #[test]
     fn accent_swatches_have_a_light_shade() {
-        let teal = Config { ui_color: "#5cc8c2".into(), theme: "dark".into(), ..Config::default() };
-        assert_eq!(resolve(&teal).accent, C4::rgb(0x5C, 0xC8, 0xC2));
+        let teal = Config { ui_color: "#7fb3ac".into(), theme: "dark".into(), ..Config::default() };
+        assert_eq!(resolve(&teal).accent, C4::rgb(0x7F, 0xB3, 0xAC));
         let light = Config { theme: "light".into(), ..teal.clone() };
-        assert_eq!(resolve(&light).accent, C4::rgb(0x16, 0x89, 0x7F));
+        assert_eq!(resolve(&light).accent, C4::rgb(0x2F, 0x7A, 0x72));
         let other = Config { ui_color: "#123456".into(), theme: "light".into(), ..Config::default() };
         assert_eq!(resolve(&other).accent, C4::rgb(0x12, 0x34, 0x56), "a custom color is used as is");
     }

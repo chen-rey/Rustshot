@@ -77,7 +77,9 @@ pub struct Config {
     pub show_thumbnail: bool,
     /// Keep a history of captures (`%LOCALAPPDATA%\rustshot-data\history`: the
     /// unannotated original, its annotations, a thumbnail and what is
-    /// known about it) for the History and Edit windows.
+    /// known about it) for the History and Edit windows. Off by default
+    /// in this fork: a new install keeps nothing until the user turns
+    /// History on in Settings (an existing config keeps its own value).
     pub history: bool,
     /// History entries older than this many days are removed (1-3650).
     pub history_days: u32,
@@ -106,8 +108,9 @@ pub struct Config {
     pub upload_client_id: String,
     /// Copy the resulting URL to the clipboard after upload.
     pub copy_url_after_upload: bool,
-    /// Where uploads go: "imgur" or "s3" (an S3-compatible bucket, see
-    /// `crate::s3`).
+    /// Where uploads go: "" (off, the default in this fork: nothing is
+    /// uploaded until the user picks a destination), "imgur" or "s3"
+    /// (an S3-compatible bucket, see `crate::s3`).
     pub upload_destination: String,
     /// S3: the endpoint (`https://<account>.r2.cloudflarestorage.com`,
     /// `https://s3.<region>.amazonaws.com`), the signing region ("auto"
@@ -233,14 +236,14 @@ pub struct Config {
     /// (`action id -> "Ctrl+Shift+S"`; see `keymap`).
     pub shortcuts: BTreeMap<String, String>,
     /// The overlay's pixel magnifier and crosshair while a region is
-    /// being picked (Settings › Overlay "Show magnifier").
+    /// being picked (Settings › Editor "Show magnifier").
     pub magnifier: bool,
     /// The magnifier is square (default: round).
     pub magnifier_square: bool,
     /// Releasing the mouse on a new region runs this at once and closes:
     /// "off", "copy" or "save" (Shift while releasing skips it).
     pub accept_on_select: String,
-    /// The hint card when the overlay opens (Settings › Overlay).
+    /// The hint card when the overlay opens (Settings › Editor).
     pub overlay_hints: bool,
     /// Settings › Capture "Trim margins automatically": every new region
     /// or window selection is tightened to its content (`trim`).
@@ -430,9 +433,9 @@ impl Default for Config {
             save_scale_percent: 50,
             screenclip_hint: true,
             tray_off_mode_seen: false,
-            history: true,
-            history_days: 30,
-            history_max_mb: 2048,
+            history: false,
+            history_days: 7,
+            history_max_mb: 1024,
             history_hotkey: "Shift+Meta+H".into(),
             edit_save: String::new(),
             copy_text_mode: "select".into(),
@@ -448,7 +451,7 @@ impl Default for Config {
             .collect(),
             upload_client_id: BUILTIN_IMGUR_CLIENT_ID.into(),
             copy_url_after_upload: true,
-            upload_destination: "imgur".into(),
+            upload_destination: String::new(),
             s3_endpoint: String::new(),
             s3_region: crate::s3::DEFAULT_REGION.into(),
             s3_bucket: String::new(),
@@ -1301,7 +1304,7 @@ pub fn parse_config(text: &str) -> Result<Config, String> {
                     .map_err(|_| bad("number", "out of range"))?
             }
             "user_colors" => cfg.user_colors = as_array(val).map_err(|e| bad("array", &e))?,
-            "upload_destination" => cfg.upload_destination = one_of(val, &["imgur", "s3"]).map_err(|e| bad("value", &e))?,
+            "upload_destination" => cfg.upload_destination = one_of(val, &["", "imgur", "s3"]).map_err(|e| bad("value", &e))?,
             "s3_endpoint" => cfg.s3_endpoint = as_string(val).map_err(|e| bad("string", &e))?,
             "s3_region" => cfg.s3_region = as_string(val).map_err(|e| bad("string", &e))?,
             "s3_bucket" => cfg.s3_bucket = as_string(val).map_err(|e| bad("string", &e))?,
@@ -2303,8 +2306,10 @@ record_hotkey = \"Ctrl+Shift+R\"
         assert_eq!(parse_config(&to_toml(&off)).unwrap(), off);
         assert!(!parse_config("show_thumbnail = false").unwrap().show_thumbnail);
         assert!(parse_config("show_thumbnail = \"no\"").is_err());
-        // History: on, 30 days, 2 GB, Win+Shift+H; the Edit window asks.
-        assert!(d.history && d.history_days == 30 && d.history_max_mb == 2048 && d.edit_save.is_empty());
+        // History: off, 7 days, 1 GB, Win+Shift+H; the Edit window asks.
+        assert!(!d.history && d.history_days == 7 && d.history_max_mb == 1024 && d.edit_save.is_empty(), "history off, short retention if turned on");
+        assert!(d.upload_destination.is_empty(), "uploads off until a destination is chosen");
+        assert!(!d.rec_show_keys && !d.rec_show_all_keys, "keystrokes never shown by default");
         assert_eq!(d.history_hotkey, "Shift+Meta+H");
         let h = Config { history: false, history_days: 7, history_max_mb: 500, history_hotkey: "Ctrl+Alt+H".into(), edit_save: "new".into(), ..Config::default() };
         assert_eq!(parse_config(&to_toml(&h)).unwrap(), h);

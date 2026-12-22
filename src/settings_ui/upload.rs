@@ -19,9 +19,13 @@ use crate::ui::TextState;
 use crate::ui::Ui;
 use crate::chan::Receiver;
 
-/// (label, config value) of the destinations.
-pub const DESTS: [(crate::i18n::Key, &str); 2] = [(key!("settings.upload.imgur"), "imgur"), (key!("settings.upload.s3"), "s3")];
-pub const S3: usize = 1;
+/// (label, config value) of the destinations. Off is first and the
+/// default: uploading is opt-in.
+pub const DESTS: [(crate::i18n::Key, &str); 3] =
+    [(key!("settings.upload.off"), ""), (key!("settings.upload.imgur"), "imgur"), (key!("settings.upload.s3"), "s3")];
+pub const OFF: usize = 0;
+pub const IMGUR: usize = 1;
+pub const S3: usize = 2;
 
 /// The values this tab edits.
 #[derive(Clone, PartialEq)]
@@ -58,7 +62,11 @@ impl std::fmt::Debug for UpForm {
 impl UpForm {
     pub fn new(c: &Config) -> UpForm {
         UpForm {
-            dest: if crate::s3::Dest::of(c) == crate::s3::Dest::S3 { S3 } else { 0 },
+            dest: match crate::s3::Dest::of(c) {
+                crate::s3::Dest::None => OFF,
+                crate::s3::Dest::Imgur => IMGUR,
+                crate::s3::Dest::S3 => S3,
+            },
             client_id: TextState::new(&c.upload_client_id),
             endpoint: TextState::new(&c.s3_endpoint),
             region: TextState::new(&c.s3_region),
@@ -389,7 +397,10 @@ pub fn section(ui: &mut Ui, s: &mut super::Settings, tok: &Tok, click: &mut Opti
         let labels: Vec<&str> = DESTS.iter().map(|d| d.0.get()).collect();
         ui.seg("upload_dest", &labels, &mut f.dest, tok);
     });
-    if f.dest != S3 {
+    if f.dest == OFF {
+        super::draw::note_line(ui, tok, tr!("settings.upload.off.help"), false, Some(2.0));
+    } else if f.dest == IMGUR {
+        super::draw::note_line(ui, tok, tr!("settings.upload.imgur_public"), false, Some(2.0));
         srow(ui, tok, tr!("settings.upload.imgur_client_id"), Some(tr!("settings.upload.imgur_client_id.help")), |ui| {
             ui.width(FIELD_W).text_field("upload_client_id", &mut f.client_id);
         });

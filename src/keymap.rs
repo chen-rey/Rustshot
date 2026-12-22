@@ -115,8 +115,8 @@ pub enum Action {
     /// The ruler: measure a line (or, with Ctrl, a rect) in px; kept as a
     /// dimension line or discarded. U: free, and next to the other tools.
     ToolRuler,
-    /// Read the QR codes in the selection (also in the Copy text
-    /// long-press menu). Q for QR.
+    /// Read the QR codes in the selection (also in the More menu).
+    /// Q for QR.
     ReadQr,
     /// The Edit window's Effects… dialog (watermark, shadow, torn edge,
     /// reflection); no default chord.

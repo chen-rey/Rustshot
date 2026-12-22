@@ -54,7 +54,7 @@ apart by a frame); its crossing is left open, so the exact pixel under the
 pointer shows between the four arms. The pointer comes back at once over the
 toolbar and the hint, over an object or a handle, over text, with the
 magnifier off, when another window takes the focus and when the overlay
-closes. <kbd>H</kbd> copies that color as `#rrggbb`. Settings › Overlay *Show magnifier* turns it off,
+closes. <kbd>H</kbd> copies that color as `#rrggbb`. Settings › Editor *Show magnifier* turns it off,
 *Square magnifier* makes it square.
 
 **Right-click** anywhere (but on an object with the select tool) opens a
@@ -351,7 +351,7 @@ what is known about it (when, the size, the file it was saved to, the
 monitor, the window and app it came from, the uploaded link). Recordings
 keep their file's place and a poster. Entries older than 30 days go, then
 the oldest until the history fits in 2 GB (`history_days`,
-`history_max_mb`; Settings › History). Turning *Keep a history of
+`history_max_mb`; Settings › Privacy › History). Turning *Keep a history of
 captures* off (`history = false`) keeps nothing new. Saved and uploaded
 files are never touched (only **Clear history…** with *Also delete saved
 files* removes them). Uninstalling keeps the history unless you tick *Also
@@ -486,14 +486,14 @@ pointer is an I-beam over them, and you select words as in a document:
 | Leave Text mode | <kbd>Esc</kbd>, Copy text again, or a tool (then <kbd>Ctrl</kbd>+<kbd>C</kbd> copies the picture) |
 
 The notice says *Copied text · 3 lines* (or *No text found*). Settings ›
-Overlay › *Copy text* picks **Copy all at once** instead (the old
+Editor › *Copy text* picks **Copy all at once** instead (the old
 behavior: the overlay closes and the text is copied;
 `copy_text_mode = "all"`). <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>
 always copies everything straight from an area pick. Text mode reads only
 what the capture keeps (inside a lasso, inside the Edit window's crop);
 text in columns is read column by column.
 
-A **long press** on Copy text opens its menu: *Select text*, *Copy all
+**More › Copy text options…** opens its menu: *Select text*, *Copy all
 text*, *Read QR code*, *Redact sensitive text*, and the kinds Quick Redact
 looks for.
 
@@ -511,7 +511,7 @@ and the whole rest of the line after `password:` or `passphrase:`.
 Each find becomes an ordinary object over its words (padded by 3 px or
 15 % of their height, whichever is more), all in one undo step, so you can
 delete or adjust any of them; the notice says *Redacted 3 items* or
-*Nothing sensitive found*. Settings › Overlay › *Redact style*:
+*Nothing sensitive found*. Settings › Editor › *Redact style*:
 
 - **Solid** (the default, `redact_style = "solid"`): an opaque fill in the
   color around the words (the median of the box's edge), so it blends in.
@@ -594,7 +594,7 @@ under the selection, offers:
   model (215 KB) is downloaded from this version's GitHub release the
   first time you choose a blur (the row shows the progress; *Couldn't
   download the model · Retry* if it fails). With *Download language and
-  blur files* off (Settings › General), Settings › Recording says which
+  blur files* off (Settings › Editor › General), Settings › Recording says which
   file to download and where to save it.
 
 The camera bubble is a real window on the screen, so it is in the
@@ -652,7 +652,7 @@ Per platform:
 
 ### Clicks and keystrokes
 
-Settings › Recording › **Show clicks & keys**: **Clicks** draws a ring
+Settings › Editor › Recording › **Show clicks & keys**: **Clicks** draws a ring
 that pulses where you press a mouse button (yellow for the left, blue for
 the right); **Keystrokes** shows the last shortcuts in a pill at the bottom
 center ("Ctrl + Shift + S", repeats as "×2"), which fades 1.5 s after the
@@ -672,7 +672,7 @@ another's input, and macOS needs the Input Monitoring permission.
 
 ### Trim after recording
 
-Settings › Recording › **Trim after recording: Ask** opens a window after
+Settings › Editor › Recording › **Trim after recording: Ask** opens a window after
 Stop: the preview, a timeline of thumbnails with the start and end handles
 (drag them, or <kbd>I</kbd> / <kbd>O</kbd> at the playhead), **Play**
 (<kbd>Space</kbd>; it plays the selection once), <kbd>←</kbd> / <kbd>→</kbd>
@@ -697,14 +697,14 @@ shared screen.
 
 <kbd>Ctrl</kbd>+<kbd>U</kbd> (or **Upload** in History, Edit and the
 CLI's `--upload`) sends the capture to the destination chosen in
-Settings › Upload; the link replaces the image on the clipboard (*Copy
+Settings › Privacy › Upload; the link replaces the image on the clipboard (*Copy
 link after upload*).
 
 - **Imgur** (the default): anonymous, with Rustshot's client id (or your
   own).
 - **S3-compatible**: any bucket that speaks the S3 API: Amazon S3,
   Cloudflare R2, MinIO, Backblaze B2, Wasabi and the like. Set, in
-  Settings › S3 storage (Upload's **Set up…** opens it):
+  Settings › Privacy › S3 storage (Upload's **Set up…** opens it):
   - **Endpoint**: `https://<account>.r2.cloudflarestorage.com` (R2),
     `https://s3.<region>.amazonaws.com` (AWS), your server's address
     (`https://` only; a `:port` is fine).
@@ -947,7 +947,7 @@ pasting into the text fields needs `wl-paste` (Wayland), `xclip` or
 ## Updates
 
 The daemon checks GitHub for a new release once a day (turn it off in
-Settings › General or with `check_updates = false`); `rustshot update` checks
+Settings › Editor › General or with `check_updates = false`); `rustshot update` checks
 now. A new version opens a dialog with the release notes: **Update**
 downloads it, checks its SHA-256 against the release's `SHA256SUMS` (it
 refuses to install on a mismatch or a missing entry), waits for an open

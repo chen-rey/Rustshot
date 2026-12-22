@@ -22,7 +22,7 @@ fn custom() -> Config {
         jpeg_quality: 75,
         save_dialog: true,
         theme: "light".into(),
-        ui_color: "#f2a65a".into(),
+        ui_color: "#d9a05b".into(),
         renderer: "software".into(),
         check_updates: false,
         capture_hotkey: "Ctrl+Alt+F7".into(),
@@ -109,27 +109,27 @@ fn form_writes_what_changed() {
     assert_eq!(back.keys, f.keys);
 }
 
-/// Accent: the swatches write their `ui_color` (Periwinkle: none), a
+/// Accent: the swatches write their `ui_color` (Slate: none), a
 /// custom color is written only when it parses.
 #[test]
 fn accent_swatches_and_custom_color() {
     let cfg = Config::default();
     assert_eq!(Form::new(&cfg, None).accent, 0);
-    assert_eq!(Form::new(&Config { ui_color: "#5CC8C2".into(), ..cfg.clone() }, None).accent, 1);
-    assert_eq!(Form::new(&Config { ui_color: "#f2a65a".into(), ..cfg.clone() }, None).accent, 2);
+    assert_eq!(Form::new(&Config { ui_color: "#7FB3AC".into(), ..cfg.clone() }, None).accent, 1);
+    assert_eq!(Form::new(&Config { ui_color: "#d9a05b".into(), ..cfg.clone() }, None).accent, 2);
     let c = Form::new(&Config { ui_color: "#123456".into(), ..cfg.clone() }, None);
     assert_eq!((c.accent, c.accent_hex.text.as_str()), (ACCENT_CUSTOM, "#123456"));
     let mut f = Form::new(&cfg, None);
     f.accent = 1;
-    assert_eq!(f.apply(&cfg, &cfg).ui_color, "#5cc8c2");
+    assert_eq!(f.apply(&cfg, &cfg).ui_color, "#7fb3ac");
     f.accent = 2;
-    assert_eq!(f.apply(&cfg, &cfg).ui_color, "#f2a65a");
+    assert_eq!(f.apply(&cfg, &cfg).ui_color, "#d9a05b");
     f.accent = ACCENT_CUSTOM;
     f.accent_hex.set("#00ff88");
     assert_eq!(f.apply(&cfg, &cfg).ui_color, "#00ff88");
     f.accent_hex.set("#zz");
     assert_eq!(f.apply(&cfg, &cfg).ui_color, "", "not a color: not written");
-    let teal = Config { ui_color: "#5cc8c2".into(), ..cfg.clone() };
+    let teal = Config { ui_color: "#7fb3ac".into(), ..cfg.clone() };
     let mut f = Form::new(&teal, None);
     f.accent = 0;
     assert_eq!(f.apply(&teal, &teal).ui_color, "", "back to the theme's");
@@ -943,7 +943,7 @@ fn s3_settings_save_and_the_secret_goes_to_the_store() {
     let p = dir.join("config.toml");
     config::save_at(&p, &Config::default()).unwrap();
     let mut s = settings_at(&p);
-    assert_eq!(s.form.up.dest, 0, "Imgur by default");
+    assert_eq!(s.form.up.dest, upload::OFF, "uploads off by default");
     let f = &mut s.form.up;
     f.dest = upload::S3;
     f.endpoint.set(" https://acc.r2.cloudflarestorage.com ");
@@ -1535,7 +1535,7 @@ fn restore_clear_reset_and_links() {
 fn history_rows_write_their_keys() {
     let cfg = Config::default();
     let mut f = Form::new(&cfg, None);
-    assert!(f.history && HISTORY_DAYS[f.history_days].0 == 30 && HISTORY_MB[f.history_size].0 == 2048);
+    assert!(!f.history && HISTORY_DAYS[f.history_days].0 == 7 && HISTORY_MB[f.history_size].0 == 1024, "off, short retention");
     f.history = false;
     f.history_days = 0;
     f.history_size = 3;
@@ -2272,7 +2272,7 @@ fn key_row_labels_fit_clear_of_their_caps() {
 }
 
 /// The rail fits its column, About at the bottom clear of the last item,
-/// and the Shortcuts label above the shortcut sections.
+/// and the group labels above their sections.
 #[test]
 fn rail_fits() {
     let area = rail_area();
@@ -2280,8 +2280,11 @@ fn rail_fits() {
     let last = tops[ABOUT - 1] + RAIL.item;
     assert!(last + 8.0 <= tops[ABOUT], "the last item {last} clear of About at {}", tops[ABOUT]);
     assert!(tops[ABOUT] + RAIL.item <= area.y1() + 0.5);
-    assert_eq!(labels.len(), 1);
-    assert!(labels[0].0 < tops[KEYS_GLOBAL] && labels[0].0 > tops[KEYS_GLOBAL - 1]);
+    assert_eq!(labels.len(), 4, "Capture / Editor / Privacy / Hotkeys");
+    for (y, gi) in &labels {
+        let at = RAIL_GROUPS[*gi].0;
+        assert!(*y < tops[at], "the label above its first section");
+    }
 }
 
 /// The rail's names end inside its items (10 px clear of the rail's
@@ -2343,7 +2346,7 @@ fn every_key_is_in_its_section() {
 }
 
 /// The rail keys tests/e2e.rs `settings_window_saves_and_the_daemon_reloads`
-/// posts land where it expects (its constants, repeated here): Down ×3
+/// posts land where it expects (its constants, repeated here): Up ×2
 /// from General is Saving, with Save to and Format; End, Up, Up is
 /// Overlay actions (Edit window is the last shortcut section), with
 /// Accept's cap and then OK further on (it tabs to them by id).
@@ -2360,7 +2363,7 @@ fn e2e_rail_keys() {
     render(&mut s, &DARK, 1.0, &Input::default(), &mut focus);
     key(&mut s, &mut focus, wind::key::TAB, 1);
     assert!(focus.is_focused("rail"));
-    key(&mut s, &mut focus, wind::key::DOWN, 3);
+    key(&mut s, &mut focus, wind::key::UP, 2);
     assert_eq!(s.section, SAVING);
     assert!(focus.rect_of("folder").is_some() && focus.rect_of("format_all").is_some());
     let mut s = sample();
@@ -2388,14 +2391,14 @@ fn e2e_rail_keys() {
     assert!(reached, "OK reached by Tab from Accept's cap");
 }
 
-/// The client points tools/sandbox-test/v030.ps1 clicks at 100 %: the
-/// rail's Capture (60, 93), then Capture › Play shutter sound (641, 304)
+/// The client points the sandbox scripts click at 100 %: the
+/// rail's Capture (60, 39), then Capture › Play shutter sound (641, 304)
 /// (Win+Shift+S offered and off, as in a fresh sandbox).
 #[test]
 fn sandbox_click_points() {
     let mut s = sample().with_screenclip(Some(false), Handler::None);
     let mut focus = FocusState::default();
-    for (x, y) in [(60, 51), (641, 304)] {
+    for (x, y) in [(60, 39), (641, 304)] {
         render(&mut s, &DARK, 1.0, &Input::default(), &mut focus);
         let mut input = Input::default();
         for e in [Ev::Move { x, y }, Ev::Down { x, y }, Ev::Up { x, y }] {
@@ -2431,7 +2434,7 @@ fn rail_switches_sections() {
         render(&mut s, &DARK, k, &press(wind::key::UP, Default::default()), &mut focus);
         assert_eq!(s.section, KEYS_EDIT_WINDOW);
         render(&mut s, &DARK, k, &press(wind::key::HOME, Default::default()), &mut focus);
-        assert_eq!(s.section, GENERAL);
+        assert_eq!(s.section, CAPTURE, "Home is the first section");
     }
 }
 
@@ -2605,7 +2608,7 @@ fn history_controls_click() {
     click_right(&mut s, &mut focus, "history_days");
     assert_eq!(HISTORY_DAYS[s.form.history_days].0, 365);
     click(&mut s, &mut focus, "history", 1.0);
-    assert!(!s.form.history);
+    assert!(s.form.history, "off by default; the switch turns it on");
 }
 
 /// A global row: a click records ("Press shortcut…"), the next chord
