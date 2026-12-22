@@ -641,7 +641,7 @@ impl Ui<'_> {
         out
     }
 
-    /// Recording keys for slot `id`: Esc cancels, Backspace unbinds, a
+    /// Recording keys for slot `id`: Esc cancels, Backspace/Delete unbinds, a
     /// modifier alone waits; returns whether `chord` changed.
     fn record_keys(&mut self, id: u64, chord: &mut Option<Chord>, focused: bool) -> bool {
         let old = *chord;
@@ -663,7 +663,7 @@ impl Ui<'_> {
             }
             if vk == key::ESCAPE && !m.ctrl && !m.alt && !m.shift {
                 recording = false;
-            } else if vk == key::BACK && !m.ctrl && !m.alt && !m.shift {
+            } else if matches!(vk, key::BACK | key::DELETE) && !m.ctrl && !m.alt && !m.shift {
                 *chord = None;
                 recording = false;
             } else if hotkey::key_name(vk).is_some() {

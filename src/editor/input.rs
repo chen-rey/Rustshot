@@ -508,8 +508,8 @@ impl Edit {
                 return;
             }
             // The select tool picks (or starts a marquee); with no tool
-            // and the drawing tools a press on an object picks it up too
-            // (a drag moves it, a click selects it; Ctrl draws over it).
+            // a press on an object picks it up too (a drag moves it, a
+            // click selects it). A drawing tool always draws.
             if self.tool == Some(Tool::Select) {
                 if self.select_press(p, mods, true) {
                     return;

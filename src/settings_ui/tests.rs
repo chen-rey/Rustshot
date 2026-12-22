@@ -2630,6 +2630,11 @@ fn key_rows_record_then_rebind() {
     focus.record("global3");
     render(&mut s, &DARK, 1.0, &press(wind::key::BACK, Default::default()), &mut focus);
     assert_eq!(s.form.full, None);
+    // Delete unbinds too (upstream issue #1).
+    s.form.full = Chord::parse("Ctrl+Alt+F");
+    focus.record("global3");
+    render(&mut s, &DARK, 1.0, &press(wind::key::DELETE, Default::default()), &mut focus);
+    assert_eq!(s.form.full, None);
     // Reset to defaults in the header.
     assert_eq!(click(&mut s, &mut focus, "reset_all", 1.0), Some(Click::ResetAll));
     // An overlay cap: Text's, in Overlay tools.

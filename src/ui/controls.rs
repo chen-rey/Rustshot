@@ -672,7 +672,7 @@ impl Ui<'_> {
     }
 
     /// Shortcut box: click (or Enter/Space) to record, then press a chord.
-    /// Backspace clears, Tab moves on, a click elsewhere stops recording;
+    /// Backspace/Delete clears, Tab moves on, a click elsewhere stops recording;
     /// modifier keys alone wait for the key. Esc is recorded like any key.
     /// Returns whether `chord` changed.
     pub fn key_capture(&mut self, id: &str, chord: &mut Option<Chord>) -> bool {
@@ -701,7 +701,7 @@ impl Ui<'_> {
                 if is_modifier(vk) {
                     continue;
                 }
-                if vk == key::BACK && !m.ctrl && !m.alt && !m.shift {
+                if matches!(vk, key::BACK | key::DELETE) && !m.ctrl && !m.alt && !m.shift {
                     *chord = None;
                     recording = false;
                 } else if hotkey::key_name(vk).is_some() {
