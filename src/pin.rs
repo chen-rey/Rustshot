@@ -830,11 +830,11 @@ pub(crate) mod tests {
     #[test]
     fn the_frame_holds_the_border_and_the_shadow() {
         let f = Frame::at(1.0);
-        assert_eq!(f, Frame { border: 1, margin: 22 });
-        assert_eq!(f.window((200, 100)), (246, 146));
-        assert_eq!(f.window_pos((1000, 500)), (977, 477));
+        assert_eq!(f, Frame { border: 1, margin: 13 });
+        assert_eq!(f.window((200, 100)), (228, 128));
+        assert_eq!(f.window_pos((1000, 500)), (986, 486));
         let f2 = Frame::at(2.0);
-        assert_eq!((f2.border, f2.margin), (2, 43));
+        assert_eq!((f2.border, f2.margin), (2, 25));
     }
 
     #[test]
@@ -961,7 +961,7 @@ pub(crate) mod tests {
             assert_eq!(at(i - 1, i + 10), [a.b, a.g, a.r, 255]);
             // The shadow: under the pin, none above it, clear corners.
             let below = at(w as i32 / 2, (i + 30 + fr.border) + (4.0 * s) as i32);
-            assert!(below[3] > 20 && below[0] == 0, "{below:?}");
+            assert!(below[3] > 10 && below[0] == 0, "{below:?}");
             assert_eq!(at(w as i32 / 2, 1)[3], 0, "no shadow above");
             assert_eq!(at(0, 0)[3], 0);
             assert_eq!(at(w as i32 - 1, h as i32 - 1)[3], 0);

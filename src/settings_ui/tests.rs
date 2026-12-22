@@ -2500,7 +2500,7 @@ fn general_controls_click() {
     click(&mut s, &mut focus, "accent_teal", 1.5);
     assert_eq!(s.form.accent, 1);
     s.form.theme = 1; // Dark
-    assert_eq!(s.preview_theme().accent, crate::uifb::C4::rgb(0x5C, 0xC8, 0xC2), "previewed before Apply");
+    assert_eq!(s.preview_theme().accent, crate::uifb::C4::rgb(0x7F, 0xB3, 0xAC), "previewed before Apply");
     s.form.theme = 0;
     click(&mut s, &mut focus, "accent_custom", 1.0);
     assert_eq!(s.form.accent, ACCENT_CUSTOM);
@@ -2605,10 +2605,13 @@ fn history_controls_click() {
     s.section = HISTORY;
     let mut focus = FocusState::default();
     assert_eq!(click(&mut s, &mut focus, "clear_history", 1.0), Some(Click::ClearHistory));
+    assert!(!s.form.history, "off by default");
+    click_right(&mut s, &mut focus, "history_days");
+    assert_eq!(HISTORY_DAYS[s.form.history_days].0, 7, "retention is inert while History is off");
+    click(&mut s, &mut focus, "history", 1.0);
+    assert!(s.form.history, "the switch turns it on");
     click_right(&mut s, &mut focus, "history_days");
     assert_eq!(HISTORY_DAYS[s.form.history_days].0, 365);
-    click(&mut s, &mut focus, "history", 1.0);
-    assert!(s.form.history, "off by default; the switch turns it on");
 }
 
 /// A global row: a click records ("Press shortcut…"), the next chord
@@ -2725,6 +2728,8 @@ fn about_links() {
 fn upload_get_a_key_link() {
     let mut s = sample();
     s.section = UPLOAD;
+    assert_eq!(s.form.up.dest, upload::OFF, "uploads are off until a destination is chosen");
+    s.form.up.dest = upload::IMGUR;
     assert!(upload::builtin_key(&s.form.up.client_id.text), "the default is the built-in key");
     let mut focus = FocusState::default();
     assert_eq!(click(&mut s, &mut focus, "imgur_get_key", 1.0), Some(Click::Link(crate::actions::IMGUR_ADD_CLIENT)));
@@ -2757,6 +2762,7 @@ fn upload_builtin_key_line_fits() {
         crate::i18n::with_lang(lang, || {
             let mut s = sample();
             s.section = UPLOAD;
+            s.form.up.dest = upload::IMGUR; // off by default; the line is Imgur's
             for k in [1.0f32, 2.0] {
                 let mut focus = FocusState::default();
                 render(&mut s, &DARK, k, &Input::default(), &mut focus);

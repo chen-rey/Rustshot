@@ -1185,9 +1185,9 @@ fn paragraph_wraps_to_the_width_and_height() {
 #[test]
 fn title_bar_colours_follow_the_theme() {
     let d = crate::ui::paint::WTok::of(&DARK).frame();
-    assert_eq!(d, crate::wind::FrameColors { dark: true, caption: [0x1B, 0x1C, 0x20], text: [0xEC, 0xEE, 0xF3], border: [0x1B, 0x1C, 0x20] });
+    assert_eq!(d, crate::wind::FrameColors { dark: true, caption: [0x20, 0x1D, 0x1A], text: [0xF3, 0xEF, 0xE8], border: [0x20, 0x1D, 0x1A] });
     let l = crate::ui::paint::WTok::of(&LIGHT).frame();
-    assert_eq!(l, crate::wind::FrameColors { dark: false, caption: [0xFA, 0xFA, 0xFC], text: [0x15, 0x17, 0x1E], border: [0xFA, 0xFA, 0xFC] });
+    assert_eq!(l, crate::wind::FrameColors { dark: false, caption: [0xFB, 0xF8, 0xF2], text: [0x21, 0x1D, 0x18], border: [0xFB, 0xF8, 0xF2] });
     // A light desktop does not turn a dark Rustshot's bar light.
     let cfg = crate::config::Config { theme: "dark".into(), ..crate::config::Config::default() };
     assert!(crate::ui::paint::WTok::of(&crate::theme::resolve_with(&cfg, || Some(false))).frame().dark);

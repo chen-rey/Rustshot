@@ -69,7 +69,7 @@ pub(super) fn panel(f: &mut Fb, ui: &Ui, r: FRect, radius: f32, layers: &[usize]
 /// Shadow layers (SHADOW indices) + surface fill + 1 px inner border.
 pub fn surface(f: &mut Fb, ui: &Ui, r: FRect, radius: f32, layers: &[usize], k: f32) {
     #[cfg(test)]
-    crate::ui::preview::note_cover(Some(r));
+    crate::ui::preview::note_cover(Some(r), f);
     panel(f, ui, r, radius, layers, ui.th.surface, ui.th.border, k);
 }
 
@@ -1748,7 +1748,7 @@ mod tests {
         surface(&mut Fb::new(&mut d, 60), &ui(), r, 6.0, &ALL_LAYERS, 1.0);
         let c = px(&d, 60, 30, 20);
         let exp = |v: u32| (v * 245 / 255) as i32;
-        assert!((c[0] as i32 - exp(0x1B)).abs() <= 1 && (c[2] as i32 - exp(0x20)).abs() <= 1, "{c:?}");
+        assert!((c[0] as i32 - exp(0x20)).abs() <= 1 && (c[2] as i32 - exp(0x1A)).abs() <= 1, "{c:?}");
         assert!(px(&d, 60, 10, 20)[0] > c[0] + 10, "1px inner border is lighter");
 
         let mut w = buf(60, 50, 255);

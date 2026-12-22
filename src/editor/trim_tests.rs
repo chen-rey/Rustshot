@@ -289,6 +289,7 @@ fn the_export_has_the_border_and_the_history_original_not() {
     let mut a = app_with(Some(fr(300.0, 200.0, 400.0, 250.0)), s);
     a.history_root = Some(std::env::temp_dir().join("rustshot-border-hist-unused"));
     let e = ed(&mut a);
+    e.cfg.history = true; // off by default; the history original is checked below
     e.cfg.border_width = 4;
     e.cfg.border_color = "#ff0000".into();
     e.tasks = vec![Task::Copy];
@@ -326,6 +327,7 @@ fn save_at_one_x_halves_the_export_and_the_history_keeps_it_all() {
     let mut a = app_with(Some(fr(300.0, 200.0, 400.0, 250.0)), s);
     a.history_root = Some(std::env::temp_dir().join("rustshot-saveat-hist-unused"));
     let e = ed(&mut a);
+    e.cfg.history = true; // off by default; the history original is checked below
     e.cfg.save_scale = "logical".into();
     e.cfg.border_width = 2;
     // (The thumbnail card has a Pin too: with it on, its screen-size

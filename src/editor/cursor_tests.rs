@@ -484,15 +484,15 @@ fn pointer_hidden_only_where_the_crosshair_is() {
     assert_eq!(ptr(e, 1000.0, 600.0), Cursor::Cross);
 }
 
-/// The Ruler keeps the crosshair over the canvas: hidden there (an object
-/// shows the move cursor), the arrow over the toolbar, a selected
-/// object's handles their own cursor.
+/// The Ruler keeps the crosshair over the canvas: hidden there (it
+/// measures over objects too, never picking them up), the arrow over
+/// the toolbar, a selected object's handles their own cursor.
 #[test]
 fn pointer_with_the_ruler() {
     let mut a = with(Some(SEL), vec![rect(300.0, 300.0, 200.0, 100.0)], Some(Tool::Ruler));
     let e = ed(&mut a);
     assert_eq!(ptr(e, 1000.0, 600.0), Cursor::Hidden);
-    assert_eq!(ptr(e, 350.0, 301.0), Cursor::Move, "the ruler picks objects up");
+    assert_eq!(ptr(e, 350.0, 301.0), Cursor::Hidden, "the ruler measures over the object");
     let tb = e.toolbar.clone().expect("toolbar");
     assert!(e.crosshair_at(mid(tb.bar)));
     assert_eq!(e.pointer_at(mid(tb.bar), NONE, true), Cursor::Arrow);

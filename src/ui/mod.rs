@@ -704,6 +704,7 @@ fn clipped_as(fb: &mut Fb, r: FRect, ltr: bool, draw: impl FnOnce(&mut Fb)) {
     }
     let mut sub = Fb::with_origin(&mut tmp, w, x0, y0, fb.order);
     sub.mirror = fb.mirror && !ltr;
+    sub.screen_space = fb.screen_space;
     draw(&mut sub);
     // Kept left to right: pre-flipped as a whole (the frame's flip puts
     // it back, a text field's caret where its text is).
@@ -743,10 +744,13 @@ pub mod preview {
     struct Check {
         w: f32,
         problems: Vec<String>,
-        /// This frame's text so far (physical px), less what a surface
-        /// drawn later covers.
+        /// This frame's text so far (physical px, in screen space: a
+        /// mirrored frame's text at its mirrored place, so it can be
+        /// compared with screen-space drawing like the Edit window's
+        /// toolbar), less what a surface drawn later covers.
         texts: Vec<(String, FRect)>,
-        /// All of this frame's text, covered or not.
+        /// All of this frame's text, covered or not (as drawn, in the
+        /// frame's own coordinates).
         drawn: Vec<(String, FRect)>,
     }
 
@@ -762,14 +766,25 @@ pub mod preview {
         });
     }
 
+    /// `r` (physical px, in `fb`'s coordinates) where it shows on
+    /// screen in a window `w` wide: a mirrored frame is flipped once
+    /// drawn, so layout-space places mirror within the window (a
+    /// clipped region's too: it is copied back, then flipped with the
+    /// frame); screen-space drawing is already where it shows.
+    fn screen(fb: &Fb, r: FRect, w: f32) -> FRect {
+        if !fb.screen_space && crate::i18n::is_rtl() { FRect { x: w - r.x1(), ..r } } else { r }
+    }
+
     /// Text `s` was drawn in `r` (physical px: its advance and line
-    /// height): past the window's edge, or over text drawn before it in
-    /// this frame (two labels run into each other; the same string drawn
-    /// twice in place is a bold one).
-    pub(crate) fn note_text(s: &str, r: FRect) {
+    /// height) into `fb`: past the window's edge, or over text drawn
+    /// before it in this frame (two labels run into each other; the
+    /// same string drawn twice in place is a bold one).
+    pub(crate) fn note_text(s: &str, r: FRect, fb: &Fb) {
+        let drawn_r = r;
         CHECK.with(|c| {
             let mut c = c.borrow_mut();
             let Some(c) = c.as_mut() else { return };
+            let r = screen(fb, r, c.w);
             // (Icons: only over text; the editor's toolbar may run past the edge.)
             if !s.starts_with("icon ") && (r.x < -1.0 || r.x1() > c.w + 1.0) {
                 c.problems.push(format!("text past the window's edge ({:.0}..{:.0} of {:.0}): {s:?}", r.x, r.x1(), c.w));
@@ -789,7 +804,7 @@ pub mod preview {
                 }
                 c.texts.push((s.to_string(), r));
                 if !s.starts_with("icon ") {
-                    c.drawn.push((s.to_string(), r));
+                    c.drawn.push((s.to_string(), drawn_r));
                 }
             }
         });
@@ -801,11 +816,13 @@ pub mod preview {
         CHECK.with(|c| c.borrow().as_ref().map(|c| c.drawn.clone()).unwrap_or_default())
     }
 
-    /// A surface was drawn over `r` (physical px; None: all of the frame,
-    /// a modal's dimming): the text under it is no longer there.
-    pub(crate) fn note_cover(r: Option<FRect>) {
+    /// A surface was drawn over `r` (physical px into `fb`; None: all of
+    /// the frame, a modal's dimming): the text under it is no longer
+    /// there.
+    pub(crate) fn note_cover(r: Option<FRect>, fb: &Fb) {
         CHECK.with(|c| {
             if let Some(c) = c.borrow_mut().as_mut() {
+                let r = r.map(|r| screen(fb, r, c.w));
                 c.texts.retain(|(_, q)| r.is_some_and(|r| q.x1() <= r.x || q.x >= r.x1() || q.y1() <= r.y || q.y >= r.y1()));
             }
         });

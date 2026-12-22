@@ -247,6 +247,7 @@ fn an_export_waits_for_redact() {
     let mut a = app();
     a.kind = RunKind::Daemon;
     a.history_root = Some(root.0.clone());
+    edit_of(&mut a).cfg.history = true; // off by default; this test reads it back
     crate::ocr::FAKE_LINES.with(|f| f.set(Some(doc)));
     key(&mut a, 'R' as u32, SHIFT);
     key(&mut a, 'P' as u32, CTRL);
@@ -413,6 +414,7 @@ fn a_freeform_capture_keeps_its_lasso_in_the_history() {
     let mut a = app();
     a.kind = RunKind::Daemon;
     a.history_root = Some(root.0.clone());
+    edit_of(&mut a).cfg.history = true; // off by default; this test reads it back
     key(&mut a, 'F' as u32, SHIFT);
     draw_lasso(&mut a, &triangle());
     key(&mut a, 'P' as u32, CTRL);

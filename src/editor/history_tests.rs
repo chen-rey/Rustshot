@@ -12,6 +12,9 @@ const CTRL: Mods = Mods { shift: false, ctrl: true, alt: false };
 
 fn app(sel: FRect, root: &std::path::Path) -> App {
     let mut a = preview_app(theme::DARK, Some(sel));
+    // History is off by default; these tests opt in (the off case below
+    // turns it back off explicitly).
+    edit_of(&mut a).cfg.history = true;
     a.focus_tries = u8::MAX;
     a.kind = RunKind::Daemon;
     a.history_root = Some(root.to_path_buf());

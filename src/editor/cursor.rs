@@ -24,7 +24,9 @@
 //!
 //! Objects are picked up only with the select tool and with no tool; a
 //! drawing tool always draws, even starting on an object (upstream
-//! issue #3).
+//! issue #3). The one exception: the callout tool over a callout picks
+//! that bubble up, so a click types in it (a drag moves it) instead of
+//! placing a second bubble on top of it.
 
 use super::*;
 
@@ -43,6 +45,7 @@ impl Edit {
     pub(super) fn grab_at(&self, p: Pt, _mods: Mods) -> Option<usize> {
         match self.tool {
             None | Some(Tool::Select) => self.obj_at(p),
+            Some(Tool::Callout) => self.obj_at(p).filter(|&i| matches!(self.objects.get(i), Some(Obj::Callout { .. }))),
             Some(_) => None,
         }
     }

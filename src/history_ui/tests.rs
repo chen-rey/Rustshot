@@ -141,7 +141,9 @@ fn unreadable_annotations_never_fall_back_to_the_original() {
 }
 
 fn history(st: &Store) -> History {
-    let cfg = Config::default();
+    // History is off by default; the board tests opt in (the off state
+    // is built explicitly where it is the subject).
+    let cfg = Config { history: true, ..Config::default() };
     History::new(st.clone(), cfg, TODAY)
 }
 
@@ -354,8 +356,8 @@ fn texts_of_the_footer_and_the_question() {
     let (_r, st) = fixture("texts");
     let h = history(&st);
     let (keep, used, count, f) = h.footer();
-    assert_eq!(keep, "Keeping 30 days");
-    assert!(used.ends_with(" of 2 GB"), "{used}");
+    assert_eq!(keep, "Keeping 7 days");
+    assert!(used.ends_with(" of 1 GB"), "{used}");
     assert_eq!(count, "10 captures");
     assert!((0.0..=1.0).contains(&f));
     let (p, _) = h.clear_texts();
@@ -412,7 +414,7 @@ fn preview_history_pngs() {
             crate::ui::preview::save(&name("card-menu"), &img);
             // Empty, and off.
             let empty = TempRoot::new(&format!("pv-empty-{tn}-{k}"));
-            let mut h = History::new(Store::new(&empty.0), Config::default(), TODAY);
+            let mut h = History::new(Store::new(&empty.0), Config { history: true, ..Config::default() }, TODAY);
             let (img, _) = render(&mut h, &th, 896, 400, k, &Input::default());
             crate::ui::preview::save(&name("empty"), &img);
             let mut h = History::new(Store::new(&empty.0), Config { history: false, ..Config::default() }, TODAY);
@@ -811,7 +813,7 @@ fn fits_in_long_languages() {
                             h.menu = Some(Menu::Card(h.entries[0].id.clone()));
                             h
                         }),
-                        ("empty", History::new(Store::new(&empty.0), Config::default(), TODAY)),
+                        ("empty", History::new(Store::new(&empty.0), Config { history: true, ..Config::default() }, TODAY)),
                         ("off", History::new(Store::new(&empty.0), Config { history: false, ..Config::default() }, TODAY)),
                     ];
                     for (name, mut h) in states {
