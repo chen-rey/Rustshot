@@ -2367,9 +2367,9 @@ fn cancel_key(edit: &mut Edit) {
         edit.interact = Interact::None;
         return;
     }
-    if edit.save_menu || edit.slot_menu || edit.size_menu {
+    if edit.save_menu || edit.more_menu || edit.size_menu {
         edit.save_menu = false;
-        edit.slot_menu = false;
+        edit.more_menu = false;
         edit.size_menu = false;
         return;
     }
@@ -3072,14 +3072,12 @@ struct Edit {
     palette_open: bool,
     /// The Save split button's menu is open.
     save_menu: bool,
-    /// The Blur / Invert button's menu is open; the button held since
-    /// (a long press opens it, a click picks Blur).
-    slot_menu: bool,
+    /// The More menu (the secondary tools and actions) is open.
+    more_menu: bool,
     /// The selection's size label menu is open (Trim to content).
     size_menu: bool,
     /// Where the size label was drawn last (a press there opens its menu).
     label_at: Option<FRect>,
-    slot_hold: Option<Instant>,
     rec: RecPop,
     /// Scrolling capture asked (the size label menu, Shift+S): it starts
     /// once the overlay is hidden.
@@ -3179,10 +3177,9 @@ impl Edit {
             toolbar: None,
             palette_open: false,
             save_menu: false,
-            slot_menu: false,
+            more_menu: false,
             size_menu: false,
             label_at: None,
-            slot_hold: None,
             rec,
             scroll_start: false,
             done: false,
@@ -4031,7 +4028,7 @@ fn animating(edit: &Edit, app_notice: Option<&Toast>, now: Instant) -> bool {
     let tip_pending = edit.hover.is_some() && now.saturating_duration_since(edit.hover_at) < Duration::from_millis(500);
     let toast_moving = edit.notice.as_ref().or(app_notice).is_some_and(|t| t.animating(now));
     // The Camera row says "Looking for cameras…" until the list comes.
-    edit.mo.active(now) || tip_pending || toast_moving || edit.rec.cams_looking() || (edit.rec.opts.camera && crate::cam::bg::downloading()) || edit.guides_fading(now) || edit.assist.hint_due(now) || edit.slot_hold.is_some() || edit.snip_busy()
+    edit.mo.active(now) || tip_pending || toast_moving || edit.rec.cams_looking() || (edit.rec.opts.camera && crate::cam::bg::downloading()) || edit.guides_fading(now) || edit.assist.hint_due(now) || edit.snip_busy()
 }
 
 /// The last frame no longer matches: something animates (or did when it

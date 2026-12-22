@@ -213,9 +213,11 @@ impl Window {
         if mirror {
             ui.fb.flip();
             ui.fb.mirror = false;
+            ui.fb.screen_space = true;
         }
         self.e.canvas.paint_bar(&mut ui.fb, now);
         if mirror {
+            ui.fb.screen_space = false;
             ui.fb.mirror = true;
             ui.fb.flip();
         }

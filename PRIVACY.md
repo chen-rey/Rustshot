@@ -2,9 +2,12 @@
 
 Rustshot does not collect, store or transmit personal data or telemetry.
 
-- Screenshots stay on your computer unless you choose **Upload**. Upload sends
-  only the selected image to the destination chosen in Settings › Upload:
-  - **Imgur** (the default, https://imgur.com) using Rustshot's public
+- Screenshots stay on your computer unless you choose **Upload**.
+  Uploads are off by default in this fork: nothing is sent until you
+  pick a destination in Settings › Privacy › Upload. Upload then sends
+  only the selected image to that destination:
+  - **Imgur** (https://imgur.com; anyone with the link can see the
+    upload) using Rustshot's public
     client id; imgur's privacy policy then applies to that image.
   - **S3-compatible storage** you configure (Amazon S3, Cloudflare R2,
     MinIO, …): the image goes to your endpoint and bucket only, signed
@@ -60,13 +63,15 @@ Rustshot does not collect, store or transmit personal data or telemetry.
   click it. That short link redirects to powernapps.net with campaign tags
   (`utm_source=rustshot`) so PowerNapps can count visits from the app; the
   app itself sends nothing.
-- History (on by default; off in Settings › Capture › History): each capture
+- History (off by default in this fork; on in Settings › Privacy ›
+  History): each capture
   is kept on this computer only, in `%LOCALAPPDATA%\rustshot-data\history`
   (Linux: `$XDG_DATA_HOME/rustshot/history`, macOS:
   `~/Library/Application Support/rustshot/history`) — the unannotated image,
   its annotations, a thumbnail, and details such as the time, size, source
-  window title, saved path and upload link. Entries older than 30 days, or
-  past the 2 GB cap, are deleted automatically; **Clear history** deletes all
+  window title, saved path and upload link. Entries older than the
+  retention you choose (7 days by default), or past the size cap
+  (1 GB by default), are deleted automatically; **Clear history** deletes all
   of them. Nothing in History is uploaded or synced.
 - Update check (direct downloads only; off with `check_updates = false` or in
   Settings): at most once a day, and when you choose *Check for updates*, the

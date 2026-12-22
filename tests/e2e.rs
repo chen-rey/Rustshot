@@ -848,8 +848,8 @@ fn keys(hwnd: HWND, vks: &[u32]) {
 #[ignore = "live display access"]
 fn settings_window_saves_and_the_daemon_reloads() {
     const RET: u32 = 0x0D;
-    // Rail keys: General → Saving (Capture, Overlay, Saving); End (About), Up, Up (past Edit window) → Shortcuts › Overlay actions.
-    const TO_SAVING: [u32; 3] = [0x28; 3];
+    // Rail keys: General → Saving (Up, Up: File names, Saving); End (About), Up, Up (past Edit window) → Hotkeys › Overlay actions.
+    const TO_SAVING: [u32; 2] = [0x26; 2];
     const TO_ACTIONS: [u32; 3] = [0x23, 0x26, 0x26];
     const MODS: u32 = 1 | 2 | 4; // Alt+Ctrl+Shift
     const F9: u32 = 0x78;
@@ -879,7 +879,7 @@ fn settings_window_saves_and_the_daemon_reloads() {
         assert_eq!(wait_exit(&mut c, 5000), Some(0), "`rustshot settings` hands over to the daemon");
         let w = wait_pid_window(pid, 5000).expect("settings window in the daemon");
         std::thread::sleep(Duration::from_millis(500));
-        // The rail → Saving (Capture, Overlay, Saving), then its Save to
+        // The rail → Saving (Up, Up from General), then its Save to
         // field: End, clear, type.
         tab_to(w, &focus, "rail", 80);
         keys(w, &TO_SAVING);

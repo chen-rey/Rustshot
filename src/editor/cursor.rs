@@ -22,8 +22,11 @@
 //! object to pick up, a handle, text), with the magnifier off, off the
 //! capture and while the overlay does not have the keyboard focus.
 //!
-//! Objects are picked up with the select tool, with no tool and with every
-//! drawing tool; Ctrl held draws over them instead.
+//! Objects are picked up only with the select tool and with no tool; a
+//! drawing tool always draws, even starting on an object (upstream
+//! issue #3). The one exception: the callout tool over a callout picks
+//! that bubble up, so a click types in it (a drag moves it) instead of
+//! placing a second bubble on top of it.
 
 use super::*;
 
@@ -39,13 +42,12 @@ pub(super) enum Under {
 impl Edit {
     /// The object a press at `p` picks up instead of drawing (the topmost
     /// one hit), see the module docs.
-    pub(super) fn grab_at(&self, p: Pt, mods: Mods) -> Option<usize> {
+    pub(super) fn grab_at(&self, p: Pt, _mods: Mods) -> Option<usize> {
         match self.tool {
-            Some(Tool::Select) => {}
-            _ if mods.ctrl => return None,
-            _ => {}
+            None | Some(Tool::Select) => self.obj_at(p),
+            Some(Tool::Callout) => self.obj_at(p).filter(|&i| matches!(self.objects.get(i), Some(Obj::Callout { .. }))),
+            Some(_) => None,
         }
-        self.obj_at(p)
     }
 
     /// The capture selection's handle under `p` (the overlay only: the
@@ -158,6 +160,10 @@ impl Edit {
     /// draw it: a new region, a resize, the ruler), while the overlay
     /// has the keyboard focus (`focused`).
     pub(super) fn pointer_at(&self, p: Pt, mods: Mods, focused: bool) -> Cursor {
+        // The brush preview circle stands in for the pointer (issue #4).
+        if focused && self.brush_at(p).is_some() {
+            return Cursor::Hidden;
+        }
         let c = self.cursor_at(p, mods);
         let drag = !matches!(self.interact, Interact::None);
         if focused && (c == Cursor::Cross || drag) && self.crosshair_at(p) { Cursor::Hidden } else { c }

@@ -56,49 +56,49 @@ impl Tok {
         let (ac, acbg, acrg, acfg) = (th.accent, th.accent_bg, th.accent_ring, th.accent_fg);
         if th.dark {
             Tok {
-                win: hex(0x1B1C20),
-                side: hex(0x181A1F),
+                win: hex(0x201D1A),
+                side: hex(0x1C1916),
                 sep: rgba(0xFFFFFF, 80),
                 bd: rgba(0xFFFFFF, 90),
-                ic: hex(0xA3A7B3),
-                ich: hex(0xECEEF3),
+                ic: hex(0xA8A29A),
+                ich: hex(0xF3EFE8),
                 hv: rgba(0xFFFFFF, 60),
                 sf2: rgba(0xFFFFFF, 50),
                 ac,
                 acbg,
                 acrg,
                 acfg,
-                tx: hex(0xECEEF3),
-                tx2: hex(0x9296A3),
-                tx3: hex(0x6C7080),
-                er: hex(0xFF7A7A),
-                er_bg: rgba(0xFF7A7A, 140),
+                tx: hex(0xF3EFE8),
+                tx2: hex(0xA39C92),
+                tx3: hex(0x8A8378),
+                er: hex(0xF08A80),
+                er_bg: rgba(0xE5736B, 140),
                 tg_off: rgba(0xFFFFFF, 140),
                 key_bg: rgba(0xFFFFFF, 120),
-                key_tx: hex(0xD4D7DF),
+                key_tx: hex(0xE3DED2),
             }
         } else {
             Tok {
-                win: hex(0xFAFAFC),
-                side: hex(0xF1F2F5),
+                win: hex(0xFBF8F2),
+                side: hex(0xF4EFE5),
                 sep: rgba(0x000000, 80),
                 bd: rgba(0x000000, 90),
-                ic: hex(0x5F6473),
-                ich: hex(0x15171E),
+                ic: hex(0x5F5A52),
+                ich: hex(0x211D18),
                 hv: rgba(0x000000, 60),
                 sf2: rgba(0x000000, 35),
                 ac,
                 acbg,
                 acrg,
                 acfg,
-                tx: hex(0x15171E),
-                tx2: hex(0x737889),
-                tx3: hex(0x9A9EAB),
-                er: hex(0xD64545),
-                er_bg: rgba(0xD64545, 110),
+                tx: hex(0x211D18),
+                tx2: hex(0x6E675D),
+                tx3: hex(0x7A7264),
+                er: hex(0xC0392B),
+                er_bg: rgba(0xC0392B, 100),
                 tg_off: rgba(0x000000, 160),
                 key_bg: rgba(0x000000, 70),
-                key_tx: hex(0x3B3F4B),
+                key_tx: hex(0x3A352D),
             }
         }
     }
@@ -136,7 +136,7 @@ pub const REC_TEXT: crate::i18n::Key = key!("ui.key.press");
 pub const REC_HINT: crate::i18n::Key = key!("ui.key.esc_cancel");
 
 /// A group label's height in the rail (logical px).
-pub const RAIL_LABEL_H: f32 = 24.0;
+pub const RAIL_LABEL_H: f32 = 16.0;
 
 /// How [`Ui::rail`] lays out its items: an item's height, the distance
 /// from one item's top to the next, and the group labels (each shown
@@ -641,7 +641,7 @@ impl Ui<'_> {
         out
     }
 
-    /// Recording keys for slot `id`: Esc cancels, Backspace unbinds, a
+    /// Recording keys for slot `id`: Esc cancels, Backspace/Delete unbinds, a
     /// modifier alone waits; returns whether `chord` changed.
     fn record_keys(&mut self, id: u64, chord: &mut Option<Chord>, focused: bool) -> bool {
         let old = *chord;
@@ -663,7 +663,7 @@ impl Ui<'_> {
             }
             if vk == key::ESCAPE && !m.ctrl && !m.alt && !m.shift {
                 recording = false;
-            } else if vk == key::BACK && !m.ctrl && !m.alt && !m.shift {
+            } else if matches!(vk, key::BACK | key::DELETE) && !m.ctrl && !m.alt && !m.shift {
                 *chord = None;
                 recording = false;
             } else if hotkey::key_name(vk).is_some() {

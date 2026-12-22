@@ -1,5 +1,5 @@
 //! Pin to screen and the thumbnail card, driven the way the window
-//! drives the editor: Ctrl+P and the toolbar's pin button, a one-shot run
+//! drives the editor: Ctrl+P and More › Pin to screen, a one-shot run
 //! waiting for its pins, the tray's Close all pins, and the card a saved
 //! capture gets (or the toast, with the setting off). Pins and notes are
 //! recorded (`pin::take_opened`, `notice::take_shown`), never shown.
@@ -62,15 +62,20 @@ fn ctrl_p_pins_the_selection_where_it_was() {
     assert_eq!(action_of(Act::Pin), Some(Action::Pin), "the tooltip shows Ctrl+P");
 }
 
-/// The toolbar's pin button does the same.
+/// More › Pin to screen does the same.
 #[test]
-fn the_pin_button_pins() {
+fn the_pin_row_pins() {
     let _ = crate::pin::take_opened();
     let mut a = app(r(40.0, 30.0, 900.0, 500.0), RunKind::Daemon);
     let m = a.mouse;
     ed(&mut a).prepare(None, m, Instant::now());
-    let b = ed(&mut a).toolbar.as_ref().expect("toolbar").items.iter().find(|i| i.kind == toolbar::Kind::Btn(Act::Pin)).expect("pin button").r;
+    let b = ed(&mut a).toolbar.as_ref().expect("toolbar").items.iter().find(|i| i.kind == toolbar::Kind::Btn(Act::More)).expect("More button").r;
     let (x, y) = ((b.x + b.w / 2.0) as i32, (b.y + b.h / 2.0) as i32);
+    a.on_event(Ev::Down { x, y });
+    a.on_event(Ev::Up { x, y });
+    ed(&mut a).prepare(None, m, Instant::now());
+    let row = ed(&mut a).toolbar.as_ref().expect("toolbar").items.iter().find(|i| matches!(i.kind, toolbar::Kind::MenuItem { act: Act::Pin, .. })).expect("Pin row").r;
+    let (x, y) = ((row.x + row.w / 2.0) as i32, (row.y + row.h / 2.0) as i32);
     a.on_event(Ev::Down { x, y });
     a.on_event(Ev::Up { x, y });
     assert!(hidden(&a));

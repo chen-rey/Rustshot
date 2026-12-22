@@ -658,7 +658,8 @@ fn uploads_use_the_config() {
         ..Config::default()
     };
     assert_eq!(Dest::of(&cfg), Dest::S3);
-    assert_eq!(Dest::of(&Config::default()), Dest::Imgur);
+    assert_eq!(Dest::of(&Config::default()), Dest::None, "uploads off by default");
+    assert_eq!(Dest::of(&Config { upload_destination: "imgur".into(), ..Config::default() }), Dest::Imgur);
     let m = Mock::new(|_| ok(200));
     let send = |r: &HttpReq| m.send(r);
     let io = Io { send: &send, clock: CLOCK, sleep: NOSLEEP };

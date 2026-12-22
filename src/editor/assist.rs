@@ -214,6 +214,17 @@ pub struct MagUi {
     pub s: f32,
 }
 
+/// The pen/marker brush preview (upstream issue #4): a circle at the
+/// pointer with the stroke's diameter, in the stroke's color, standing
+/// in for the system pointer while a freehand tool is on the canvas.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct BrushUi {
+    pub c: Pt,
+    /// Stroke width in image px (the circle's diameter).
+    pub d: f32,
+    pub color: C4,
+}
+
 #[derive(Clone, PartialEq, Debug)]
 pub struct RingUi {
     pub c: Pt,
@@ -327,7 +338,7 @@ pub fn ring_center(p: Pt, area: FRect, s: f32) -> Pt {
 }
 
 /// The hint's phrases with the keymap's keys: "Drag to select · Ctrl+C
-/// copy · Ctrl+S save · Esc cancel · right-click colors" ("Click a window
+/// copy · Ctrl+S save · Esc cancel · More: extra tools" ("Click a window
 /// or drag to select" while snapping). An unbound action is left out.
 pub fn hint_parts(keys: &Keymap, snap: bool) -> Vec<HintPart> {
     let dot = || HintPart::T(chrome::HINT_DOT.into());
@@ -338,7 +349,7 @@ pub fn hint_parts(keys: &Keymap, snap: bool) -> Vec<HintPart> {
             v.extend([dot(), HintPart::K(chrome::chord_caps(c).join("+")), HintPart::T(word.into())]);
         }
     }
-    v.extend([dot(), HintPart::T(tr!("editor.hint.colors").into())]);
+    v.extend([dot(), HintPart::T(tr!("editor.hint.more").into())]);
     v
 }
 
@@ -393,6 +404,27 @@ impl Edit {
             }
         }
         out
+    }
+
+    /// The brush preview at `mouse`, if a freehand tool (pen/marker) is
+    /// on the canvas: not over the chrome, not while typing, picking a
+    /// color or recording; while drawing it rides the stroke's end.
+    pub(super) fn brush_at(&self, mouse: Pt) -> Option<BrushUi> {
+        let tool = self.tool.filter(|t| matches!(t, Tool::Path | Tool::Marker))?;
+        if self.pick.is_some()
+            || self.text.is_some()
+            || self.obj.cedit.is_some()
+            || self.assist.ring.is_some()
+            || self.rec.open
+            || !matches!(self.interact, Interact::None | Interact::Drawing { .. })
+            || self.mouse_px(mouse).is_none()
+            || self.on_chrome(mouse)
+        {
+            return None;
+        }
+        let color = self.mem.color(tool);
+        let color = if tool == Tool::Marker { marker_color(color) } else { color };
+        Some(BrushUi { c: mouse, d: self.mem.size(tool), color })
     }
 
     /// The crosshair, the magnifier and the color ring of this frame.
@@ -491,6 +523,7 @@ impl Edit {
         let c = ring_center(p, area, s);
         self.palette_open = false;
         self.save_menu = false;
+        self.more_menu = false;
         self.assist.ring = Some(Ring { c, press: p, colors, cur, hot: None, held: true, left: false, custom: true });
     }
 
@@ -611,6 +644,23 @@ pub fn cross(f: &mut Fb, ui: &Ui, c: &CrossUi, size: (u32, u32)) {
 
 pub fn cross_bounds(c: &CrossUi, size: (u32, u32)) -> Vec<PxRect> {
     c.parts(size)
+}
+
+/// The brush preview: the stroke's disc at low alpha under its outline,
+/// so the exact footprint reads on light and dark alike; a center dot
+/// for the thinnest strokes.
+pub fn brush(f: &mut Fb, ui: &Ui, b: &BrushUi) {
+    let r = (b.d / 2.0).max(0.5);
+    f.fill_circle(b.c.x, b.c.y, r, b.color.with_alpha((b.color.a as u32 / 4) as u8));
+    f.stroke_circle(b.c.x, b.c.y, r, ui.line_px(), b.color);
+    if r < ui.px(3.0) {
+        f.fill_circle(b.c.x, b.c.y, ui.px(1.0), b.color);
+    }
+}
+
+pub fn brush_bounds(ui: &Ui, b: &BrushUi) -> FRect {
+    let r = (b.d / 2.0).max(0.5) + ui.line_px() + 1.0;
+    FRect { x: b.c.x - r, y: b.c.y - r, w: 2.0 * r, h: 2.0 * r }
 }
 
 /// A disc or a rounded rect, row by row: the shape's partly covered

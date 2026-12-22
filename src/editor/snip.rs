@@ -162,10 +162,8 @@ pub(super) struct Snip {
     /// started from.
     pub mask_drag: Option<(FRect, Vec<Pt>)>,
     pub cov: Option<SharedCov>,
-    /// The Copy text menu, and the button held since (a long press opens
-    /// the menu, a click is Copy text).
+    /// The Copy text menu (More › Copy text options…).
     pub copy_menu: bool,
-    pub copy_hold: Option<Instant>,
     /// The area Text mode's bar was laid out in by the last frame (its
     /// presses are hit-tested there).
     pub bar_area: Option<FRect>,
@@ -381,10 +379,9 @@ pub fn crop_drag(grab: Grab, start: Pt, orig: FRect, p: Pt, bounds: FRect) -> FR
 }
 
 impl Edit {
-    /// A recognition runs, or the Copy text button is held: the timer
-    /// keeps ticking.
+    /// A recognition runs: the timer keeps ticking.
     pub(super) fn snip_busy(&self) -> bool {
-        self.snip.ocr.is_some() || self.snip.copy_hold.is_some()
+        self.snip.ocr.is_some()
     }
 
     /// What Copy text and Redact read: the selection (the whole picture
@@ -993,17 +990,6 @@ impl Edit {
     /// The pointer over Text mode's words (the I-beam).
     pub(super) fn over_words(&self, p: Pt) -> bool {
         self.snip.text.as_ref().is_some_and(|tm| textsel::over_text(&tm.lines, (p.x, p.y), 4.0 * self.ui_scale()))
-    }
-
-    /// The Copy text button held long enough: its menu opens.
-    pub(super) fn copy_long_press(&mut self, now: Instant) {
-        if self.snip.copy_hold.is_some_and(|t| now.saturating_duration_since(t) >= Self::SLOT_HOLD) {
-            self.snip.copy_hold = None;
-            self.snip.copy_menu = true;
-            self.palette_open = false;
-            self.save_menu = false;
-            self.slot_menu = false;
-        }
     }
 
     /// The Copy text menu as the toolbar lays it out.

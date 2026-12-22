@@ -1,18 +1,12 @@
-//! The Settings window (680 × 552; the Settings board's 680 × 520 plus a
-//! row for Capture's "Mark windows hidden from screenshots"): a rail of short
-//! sections, each fitting the body without scrolling ([`SECTIONS`]):
-//! **General** (theme, accent, launch at login, tray icon, update
-//! checks), **Capture** (Win+Shift+S, snapping, Accept on select, what
-//! happens after a capture, the pointer and hidden windows in it), **Overlay** (magnifier, hints, UI size,
-//! renderer, "Reset tool sizes & colors"), **Saving** (folder, Save As,
-//! format and JPEG quality), **File names** (daily subfolders and the
-//! file-name pattern editor), **History**, **Recording** and **Camera**
-//! (the Record popover's defaults: [`recording`]), **Upload** (Imgur),
-//! then under *Shortcuts* **Global**, **Recording** (the record hotkey and
-//! the while-recording keys), **Overlay tools**, **Overlay editing**,
-//! **Overlay actions**, **Edit window** (one key per row, in two columns:
-//! [`draw::KEY_PAGES`]), and **About**, with a footer of **OK** / **Cancel** / **Apply** (the board
-//! leaves it out; the window keeps its explicit save). Drawn in [`draw`].
+//! The Settings window (680 × 552): a rail of short sections, each
+//! fitting the body without scrolling ([`SECTIONS`]), grouped for a
+//! first-time reader: **Capture** (Capture, Saving, File names),
+//! **Editor** (General, Editor, Recording, Camera), **Privacy**
+//! (History, Upload, S3 storage), **Hotkeys** (Global, Recording,
+//! Overlay tools, Overlay editing, Overlay actions, Edit window; one
+//! key per row, in two columns: [`draw::KEY_PAGES`]) and **About** at
+//! the bottom, with a footer of **OK** / **Cancel** / **Apply**.
+//! Drawn in [`draw`].
 //! Opened from the tray ("Settings…") and by `rustshot settings`
 //! ([`show`], [`run_here`]).
 //!
@@ -63,14 +57,14 @@ mod upload;
 /// The rail's sections (icon, name); About sits at the bottom. Each one
 /// fits the body without scrolling (`every_section_fits`).
 pub const SECTIONS: [(&str, Key); 17] = [
-    ("set-sliders", key!("settings.section.general")),
     ("set-camera", key!("settings.section.capture")),
-    ("region", key!("settings.section.overlay")),
     ("set-folder", key!("settings.section.saving")),
     ("text", key!("settings.section.file_names")),
-    ("history", key!("settings.section.history")),
+    ("set-sliders", key!("settings.section.general")),
+    ("region", key!("settings.section.editor")),
     ("video", key!("settings.section.recording")),
     ("round", key!("settings.section.camera")),
+    ("history", key!("settings.section.history")),
     ("cloud", key!("settings.section.upload")),
     ("layers", key!("settings.section.s3")),
     ("set-keyboard", key!("settings.section.keys_global")),
@@ -84,14 +78,14 @@ pub const SECTIONS: [(&str, Key); 17] = [
 /// The header's title of each section: the rail's name, with its group
 /// for the shortcut sections.
 pub const TITLES: [Key; SECTIONS.len()] = [
-    key!("settings.section.general"),
     key!("settings.section.capture"),
-    key!("settings.section.overlay"),
     key!("settings.section.saving"),
     key!("settings.section.file_names"),
-    key!("settings.section.history"),
+    key!("settings.section.general"),
+    key!("settings.section.editor"),
     key!("settings.section.recording"),
     key!("settings.section.camera"),
+    key!("settings.section.history"),
     key!("settings.section.upload"),
     key!("settings.section.s3"),
     key!("settings.title.keys_global"),
@@ -103,14 +97,14 @@ pub const TITLES: [Key; SECTIONS.len()] = [
     key!("settings.section.about"),
 ];
 /// Section indices.
-pub const GENERAL: usize = 0;
-pub const CAPTURE: usize = 1;
-pub const OVERLAY: usize = 2;
-pub const SAVING: usize = 3;
-pub const FILE_NAMES: usize = 4;
-pub const HISTORY: usize = 5;
-pub const RECORDING: usize = 6;
-pub const CAMERA: usize = 7;
+pub const CAPTURE: usize = 0;
+pub const SAVING: usize = 1;
+pub const FILE_NAMES: usize = 2;
+pub const GENERAL: usize = 3;
+pub const OVERLAY: usize = 4;
+pub const RECORDING: usize = 5;
+pub const CAMERA: usize = 6;
+pub const HISTORY: usize = 7;
 pub const UPLOAD: usize = 8;
 /// An S3-compatible bucket's settings (Upload › Upload to S3-compatible).
 pub const S3_STORAGE: usize = 9;
@@ -125,8 +119,14 @@ pub const KEYS_EDITING: usize = 13;
 pub const KEYS_ACTIONS: usize = 14;
 pub const KEYS_EDIT_WINDOW: usize = 15;
 pub const ABOUT: usize = 16;
-/// The rail's group labels: (first section, label).
-pub const RAIL_GROUPS: [(usize, Key); 1] = [(KEYS_GLOBAL, key!("settings.rail.shortcuts"))];
+/// The rail's group labels: (first section, label). About sits at the
+/// bottom on its own.
+pub const RAIL_GROUPS: [(usize, Key); 4] = [
+    (CAPTURE, key!("settings.rail.capture")),
+    (GENERAL, key!("settings.rail.editor")),
+    (HISTORY, key!("settings.rail.privacy")),
+    (KEYS_GLOBAL, key!("settings.rail.hotkeys")),
+];
 
 /// One of the shortcut sections (key rows, Reset to defaults).
 pub fn is_keys(section: usize) -> bool {
@@ -180,7 +180,7 @@ const DEFAULT_FILENAME: &str = "%F_%H-%M";
 pub const HISTORY_DAYS: [(u32, Key); 4] = [(7, key!("settings.history.days7")), (30, key!("settings.history.days30")), (90, key!("settings.history.days90")), (365, key!("settings.history.year1"))];
 pub const HISTORY_MB: [(u32, Key); 4] = [(1024, key!("settings.history.gb1")), (2048, key!("settings.history.gb2")), (5120, key!("settings.history.gb5")), (10240, key!("settings.history.gb10"))];
 
-/// The accent swatches: Periwinkle (the theme's, `ui_color` empty), then
+/// The accent swatches: Slate (the theme's, `ui_color` empty), then
 /// [`crate::theme::ACCENTS`], then the custom color.
 pub const ACCENT_CUSTOM: usize = 3;
 
@@ -313,7 +313,7 @@ fn chord_text(c: Option<Chord>) -> String {
     c.map(|c| c.display()).unwrap_or_default()
 }
 
-/// `ui_color` → the swatch it is (0 Periwinkle, 1 Teal, 2 Amber,
+/// `ui_color` → the swatch it is (0 Slate, 1 Teal, 2 Amber,
 /// [`ACCENT_CUSTOM`]).
 fn accent_index(v: &str) -> usize {
     let Some((r, g, b, _)) = config::parse_color(v) else { return 0 };

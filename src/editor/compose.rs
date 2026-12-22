@@ -5,7 +5,7 @@
 //! plus the draft object and the chrome drawn through offset surfaces.
 //! `dirty_rects` diffs two scenes into the rects whose pixels may differ.
 
-use super::assist::{self, CrossUi, HintUi, MagUi, RingUi};
+use super::assist::{self, BrushUi, CrossUi, HintUi, MagUi, RingUi};
 use super::chrome::{self, BarState, ToastKind, Ui};
 use super::toolbar::{self, Act, Toolbar};
 use super::{animating, caret_on, palette_colors, pick_area, text_box_rect, tools, Dimmer, Edit, Interact, Toast, Tool};
@@ -298,9 +298,11 @@ pub(super) enum El {
     Mag,
     Loupe,
     Ring,
+    /// The pen/marker brush preview circle at the pointer.
+    Brush,
 }
 
-const N_EL: usize = 21;
+const N_EL: usize = 22;
 const ELS: [El; N_EL] = [
     El::Draft,
     El::Ruler,
@@ -323,6 +325,7 @@ const ELS: [El; N_EL] = [
     El::Mag,
     El::Loupe,
     El::Ring,
+    El::Brush,
 ];
 
 /// Everything one frame paints, resolved at one instant. Two scenes
@@ -356,6 +359,8 @@ pub struct Scene {
     pub mag: Option<MagUi>,
     /// The right-click color ring.
     pub ring: Option<RingUi>,
+    /// The pen/marker brush preview at the pointer.
+    pub brush: Option<BrushUi>,
     /// The drag's origin at 40 % (the objects as they were).
     pub ghost: Vec<Obj>,
     pub osel: Option<ObjSelUi>,
@@ -399,6 +404,7 @@ impl Scene {
             El::Cross => self.cross == o.cross,
             El::Mag => self.mag == o.mag,
             El::Ring => self.ring == o.ring,
+            El::Brush => self.brush == o.brush,
         }
     }
 
@@ -626,8 +632,6 @@ impl Edit {
     /// draft; the result is `self.scene`. Also records what is drawn for
     /// `stale()` and rebuilds `composed` when objects changed.
     pub(super) fn prepare(&mut self, app_notice: Option<&Toast>, mouse: (i32, i32), now: Instant) {
-        self.slot_long_press(now);
-        self.copy_long_press(now);
         if self.dirty || self.spots_stale() {
             let _p = crate::perf::span(crate::perf::K::Bake);
             self.rebuild();
@@ -681,7 +685,7 @@ impl Edit {
         });
         let busy = !self.tasks.is_empty();
         let save_keys: Vec<String> = toolbar::save_menu().iter().map(|&(a, _)| chrome::act_tip(a, &self.keys).1.join("+")).collect();
-        let slot_keys = toolbar::SLOT_MENU.map(|(a, _)| chrome::act_tip(a, &self.keys).1.join("+"));
+        let more_keys: Vec<String> = toolbar::more_menu(crate::rec_ui::supported() && !busy, false, busy).iter().map(|&(a, _)| chrome::act_tip(a, &self.keys).1.join("+")).collect();
         let copy_menu = self.copy_menu_view();
         if self.pick.is_none() {
             self.assist.pick_at = None;
@@ -712,7 +716,7 @@ impl Edit {
                 fills: tools::has_fill(cur),
                 pick: pv.as_ref(),
                 save_menu: self.save_menu.then_some(save_keys.as_slice()),
-                slot_menu: self.slot_menu.then_some(&slot_keys),
+                more_menu: self.more_menu.then_some(more_keys.as_slice()),
                 copy_menu: copy_menu.as_ref(),
                 freeform: (!busy && self.host.is_none()).then_some(self.snip.freeform),
             })
@@ -724,7 +728,7 @@ impl Edit {
         } else {
             self.mo.bar.snap(0.0);
         }
-        if self.palette_open || self.pick.is_some() || self.save_menu || self.slot_menu || self.snip.copy_menu || self.size_menu {
+        if self.palette_open || self.pick.is_some() || self.save_menu || self.more_menu || self.snip.copy_menu || self.size_menu {
             self.mo.pop.set(1.0, 100, now);
         } else {
             self.mo.pop.snap(0.0);
@@ -815,7 +819,7 @@ impl Edit {
                 let pop_below = tb.pop.is_some_and(|p| toolbar::hit(p, c) && p.y >= tb.bar.y1() - 0.5);
                 match it.kind {
                     toolbar::Kind::Btn(act) | toolbar::Kind::Rainbow(act) | toolbar::Kind::Swatch { act: act @ toolbar::Act::RingPalette, .. } => {
-                        let (label, keys) = chrome::act_tip(toolbar::slot_act(act, self.tool), &self.keys);
+                        let (label, keys) = chrome::act_tip(act, &self.keys);
                         tip = Some(TipUi { anchor: it.r, act, label, keys, area, below: pop_below, k });
                     }
                     // Why the Camera row does nothing: below its switch,
@@ -874,6 +878,7 @@ impl Edit {
             label.iter().map(|l| chrome::size_label_bounds(&ui, l.sr, l.show_pos, l.area, (l.avoid, l.lead))).collect()
         };
         let (cross, mag, ring) = self.assist_scene(Pt::new(mouse.0 as f32, mouse.1 as f32), s, &label_r);
+        let brush = self.brush_at(Pt::new(mouse.0 as f32, mouse.1 as f32));
         // The eyedropper's loupe follows the pointer, off the toolbar.
         let on_chrome = |p: Pt| self.toolbar.as_ref().is_some_and(|t| t.contains(p));
         let loupe = match (self.pick.as_ref().filter(|p| p.eyedrop), self.loupe) {
@@ -898,6 +903,9 @@ impl Edit {
         // The save menu open: no tip over it from its own chevron.
         if self.save_menu {
             tip = tip.filter(|t| t.act != Act::SaveMenu);
+        }
+        if self.more_menu {
+            tip = tip.filter(|t| t.act != Act::More);
         }
         // A tip for the mini-toolbar's buttons too.
         if tip.is_none()
@@ -941,6 +949,7 @@ impl Edit {
             cross,
             mag,
             ring,
+            brush,
             bounds: Default::default(),
         };
         sc.bounds = ELS.map(|e| self.el_bounds(&sc, e));
@@ -1012,6 +1021,7 @@ impl Edit {
             El::Cross => sc.cross.as_ref().map_or(Vec::new(), |c| assist::cross_bounds(c, sc.size)),
             El::Mag => sc.mag.as_ref().map_or(Vec::new(), |m| assist::mag_bounds(&ui, m).into_iter().map(px_bounds).collect()),
             El::Ring => sc.ring.as_ref().map_or(Vec::new(), |r| one(assist::ring_bounds(&ui, r))),
+            El::Brush => sc.brush.as_ref().map_or(Vec::new(), |b| one(assist::brush_bounds(&ui, b))),
         }
     }
 
@@ -1214,6 +1224,11 @@ impl Edit {
             && hits(El::Ring)
         {
             assist::ring(&mut f, &ui, rg);
+        }
+        if let Some(b) = &sc.brush
+            && hits(El::Brush)
+        {
+            assist::brush(&mut f, &ui, b);
         }
     }
 

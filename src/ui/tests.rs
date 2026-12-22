@@ -895,7 +895,7 @@ fn primary_button_is_accent_filled() {
         ui.place(r(20.0, 80.0, 100.0, 32.0)).button("s", "Go", false);
     });
     let p = h.img.get_pixel(24, 36);
-    assert_eq!([p[0], p[1], p[2]], [0x8B, 0x93, 0xFF]);
+    assert_eq!([p[0], p[1], p[2]], [0x93, 0xA5, 0xC4]);
     let s = h.img.get_pixel(24, 96);
     assert!(s[2] < 60, "secondary is a faint tint: {s:?}");
 }
@@ -1185,9 +1185,9 @@ fn paragraph_wraps_to_the_width_and_height() {
 #[test]
 fn title_bar_colours_follow_the_theme() {
     let d = crate::ui::paint::WTok::of(&DARK).frame();
-    assert_eq!(d, crate::wind::FrameColors { dark: true, caption: [0x1B, 0x1C, 0x20], text: [0xEC, 0xEE, 0xF3], border: [0x1B, 0x1C, 0x20] });
+    assert_eq!(d, crate::wind::FrameColors { dark: true, caption: [0x20, 0x1D, 0x1A], text: [0xF3, 0xEF, 0xE8], border: [0x20, 0x1D, 0x1A] });
     let l = crate::ui::paint::WTok::of(&LIGHT).frame();
-    assert_eq!(l, crate::wind::FrameColors { dark: false, caption: [0xFA, 0xFA, 0xFC], text: [0x15, 0x17, 0x1E], border: [0xFA, 0xFA, 0xFC] });
+    assert_eq!(l, crate::wind::FrameColors { dark: false, caption: [0xFB, 0xF8, 0xF2], text: [0x21, 0x1D, 0x18], border: [0xFB, 0xF8, 0xF2] });
     // A light desktop does not turn a dark Rustshot's bar light.
     let cfg = crate::config::Config { theme: "dark".into(), ..crate::config::Config::default() };
     assert!(crate::ui::paint::WTok::of(&crate::theme::resolve_with(&cfg, || Some(false))).frame().dark);

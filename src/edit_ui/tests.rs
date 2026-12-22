@@ -1001,11 +1001,13 @@ fn fits_in_long_languages() {
 }
 
 /// The docked toolbar fits the window at its smallest, in every language
-/// and at every scale: each button inside the window and clear of the
-/// zoom control (Save As and Save to Desktop in Save's menu then, its
-/// rows inside too); a wide window keeps them as buttons. With the OS's
-/// title bar above the content and with macOS's over it (the smallest
-/// window wider by the traffic lights' zone: `min_size`).
+/// and at every scale: the simple bar's 16 buttons (core tools, history,
+/// size/color, Save with its chevron, Copy, More) each inside the window
+/// and clear of the zoom control, Save's menu rows inside too; a wide
+/// window keeps the same simple bar (Save As, Save to Desktop and Upload
+/// stay in the menus). With the OS's title bar above the content and
+/// with macOS's over it (the smallest window wider by the traffic
+/// lights' zone: `min_size`).
 #[test]
 fn toolbar_fits_at_the_minimum_width() {
     for chrome in [crate::wind::Overlap::NONE, crate::wind::Overlap::MACOS] {
@@ -1020,7 +1022,7 @@ fn toolbar_fits_at_the_minimum_width() {
                     w.render();
                     let at = format!("{lang} {k}x {chrome:?}");
                     let buttons = w.e.canvas.bar_buttons();
-                    assert!(buttons.len() >= 20, "{at}: the toolbar is there ({})", buttons.len());
+                    assert_eq!(buttons.len(), 16, "{at}: the simple toolbar is there ({})", buttons.len());
                     let lay = draw::layout(&w.e, mw as f32, mh as f32, draw::bar_w(&w.e, mw as f32));
                     let mut zoom = crate::ui::paint::px(lay.zoom.r, k);
                     if crate::i18n::is_rtl() {
@@ -1031,12 +1033,14 @@ fn toolbar_fits_at_the_minimum_width() {
                         let apart = r.x1() <= zoom.x + 0.5 || r.x >= zoom.x1() - 0.5 || r.y1() <= zoom.y + 0.5 || r.y >= zoom.y1() - 0.5;
                         assert!(apart, "{at}: {icon} at {r:?} under the zoom control at {zoom:?}");
                     }
-                    for a in ["save", "copy", "cloud"] {
+                    for a in ["save", "copy", "more", "chevron"] {
                         assert!(buttons.iter().any(|(i, _)| *i == a), "{at}: {a}");
                     }
+                    // Upload and the other ways to save live in the menus.
+                    for a in ["cloud", "save-as", "save-desktop"] {
+                        assert!(w.e.canvas.button(a).is_none(), "{at}: {a} off the bar");
+                    }
                     let menu = w.e.canvas.button("chevron");
-                    let as_buttons = w.e.canvas.button("save-as").is_some() && w.e.canvas.button("save-desktop").is_some();
-                    assert!(menu.is_some() || as_buttons, "{at}: Save As and Save to Desktop are somewhere");
                     // Save's menu opens inside the window.
                     if menu.is_some() {
                         w.e.canvas.open_save_menu_for_tests();
@@ -1051,12 +1055,13 @@ fn toolbar_fits_at_the_minimum_width() {
             });
         }
     }
-    // Wide: every save button on the bar, no menu.
+    // Wide: the same simple bar; nothing extra appears.
     let (_r, mut w) = window("bar-wide", page(1180, 760), objects(), DARK, 1.0);
     w.event(Ev::Resize(1440, 900));
     w.render();
-    assert!(w.e.canvas.button("save-as").is_some() && w.e.canvas.button("save-desktop").is_some());
-    assert!(w.e.canvas.button("chevron").is_none());
+    assert_eq!(w.e.canvas.bar_buttons().len(), 16);
+    assert!(w.e.canvas.button("chevron").is_some() && w.e.canvas.button("more").is_some());
+    assert!(w.e.canvas.button("save-as").is_none() && w.e.canvas.button("save-desktop").is_none() && w.e.canvas.button("cloud").is_none());
 }
 
 /// The Microsoft Store screenshot (docs/store/screenshots): the Edit

@@ -34,7 +34,7 @@ pub(super) fn text(ui: &mut Ui, size: f32, s: &str, x: f32, cy: f32, c: C4) -> f
     let y = (cy - text_height(font, px) / 2.0).round();
     let w = ui.fb.draw_text(font, px, s, x.round(), y, c);
     #[cfg(test)]
-    super::preview::note_text(s, FRect { x: x.round(), y, w, h: text_height(font, px) });
+    super::preview::note_text(s, FRect { x: x.round(), y, w, h: text_height(font, px) }, &ui.fb);
     w
 }
 
@@ -187,7 +187,7 @@ impl Ui<'_> {
     /// raised card at `r` (logical px) to lay the question out in.
     pub fn modal_card(&mut self, r: FRect) {
         #[cfg(test)]
-        super::preview::note_cover(None);
+        super::preview::note_cover(None, &self.fb);
         let (w, h) = (self.fb.stride as i32, self.fb.height());
         let a = if self.theme.dark { 120 } else { 70 };
         self.fb.fill_rect(self.fb.ox, self.fb.oy, w, h, C4::new(0, 0, 0, a));
@@ -672,7 +672,7 @@ impl Ui<'_> {
     }
 
     /// Shortcut box: click (or Enter/Space) to record, then press a chord.
-    /// Backspace clears, Tab moves on, a click elsewhere stops recording;
+    /// Backspace/Delete clears, Tab moves on, a click elsewhere stops recording;
     /// modifier keys alone wait for the key. Esc is recorded like any key.
     /// Returns whether `chord` changed.
     pub fn key_capture(&mut self, id: &str, chord: &mut Option<Chord>) -> bool {
@@ -701,7 +701,7 @@ impl Ui<'_> {
                 if is_modifier(vk) {
                     continue;
                 }
-                if vk == key::BACK && !m.ctrl && !m.alt && !m.shift {
+                if matches!(vk, key::BACK | key::DELETE) && !m.ctrl && !m.alt && !m.shift {
                     *chord = None;
                     recording = false;
                 } else if hotkey::key_name(vk).is_some() {
@@ -760,7 +760,7 @@ pub(super) fn mix(a: C4, b: C4, t: f32) -> C4 {
 /// surface with the selected item checked and the highlighted one tinted.
 pub(super) fn draw_popup(ui: &mut Ui, items: &[String], r: FRect, sel: usize, hover: usize) {
     #[cfg(test)]
-    super::preview::note_cover(Some(r));
+    super::preview::note_cover(Some(r), &ui.fb);
     let cu = ui.chrome();
     // The full stack reads as a grey halo on the light surface: only the
     // contact and near layers there.

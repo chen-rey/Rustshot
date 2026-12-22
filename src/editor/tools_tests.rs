@@ -606,7 +606,7 @@ fn dirty_rects_cover_the_ring_controls() {
 #[test]
 fn ring_controls_change_the_bubble() {
     let mut a = app_big();
-    let rec = item(&mut a, |k| *k == toolbar::Kind::Btn(Act::Record));
+    let rec = item(&mut a, |k| matches!(k, toolbar::Kind::Mode { video: true, .. }));
     click(&mut a, mid(rec));
     let cam = item(&mut a, |k| matches!(k, toolbar::Kind::Switch { act: Act::RecCamera, .. }));
     click(&mut a, mid(cam));
@@ -685,7 +685,7 @@ fn ring_controls_change_the_bubble() {
 fn ring_picker_closed_unchanged_keeps_the_accent() {
     let mut a = app_big();
     ed(&mut a).cfg.recent_colors = vec!["#123456".into()];
-    let rec = item(&mut a, |k| *k == toolbar::Kind::Btn(Act::Record));
+    let rec = item(&mut a, |k| matches!(k, toolbar::Kind::Mode { video: true, .. }));
     click(&mut a, mid(rec));
     let cam = item(&mut a, |k| matches!(k, toolbar::Kind::Switch { act: Act::RecCamera, .. }));
     click(&mut a, mid(cam));
@@ -811,7 +811,7 @@ fn background_choice_reaches_the_bubble_and_is_remembered() {
     use crate::cam::bg::Bg;
     crate::cam::bg::set_available(Some(true));
     let mut a = app_big();
-    let rec = item(&mut a, |k| *k == toolbar::Kind::Btn(Act::Record));
+    let rec = item(&mut a, |k| matches!(k, toolbar::Kind::Mode { video: true, .. }));
     click(&mut a, mid(rec));
     let cam = item(&mut a, |k| matches!(k, toolbar::Kind::Switch { act: Act::RecCamera, .. }));
     click(&mut a, mid(cam));
@@ -833,7 +833,7 @@ fn background_choice_reaches_the_bubble_and_is_remembered() {
     // the note, and Off can still be chosen.
     crate::cam::bg::set_available(Some(false));
     let mut a = app_big();
-    let rec = item(&mut a, |k| *k == toolbar::Kind::Btn(Act::Record));
+    let rec = item(&mut a, |k| matches!(k, toolbar::Kind::Mode { video: true, .. }));
     click(&mut a, mid(rec));
     let cam = item(&mut a, |k| matches!(k, toolbar::Kind::Switch { act: Act::RecCamera, .. }));
     click(&mut a, mid(cam));
@@ -862,7 +862,7 @@ fn blur_question_at_record_start() {
     };
     let setup = || {
         let mut a = app_big();
-        let rec = item(&mut a, |k| *k == toolbar::Kind::Btn(Act::Record));
+        let rec = item(&mut a, |k| matches!(k, toolbar::Kind::Mode { video: true, .. }));
         click(&mut a, mid(rec));
         let cam = item(&mut a, |k| matches!(k, toolbar::Kind::Switch { act: Act::RecCamera, .. }));
         click(&mut a, mid(cam));

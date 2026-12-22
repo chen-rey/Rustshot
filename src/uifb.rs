@@ -56,6 +56,11 @@ pub struct Fb<'a> {
     /// pre-flipped within their own boxes (they read normally after the
     /// flip, while their places mirror).
     pub mirror: bool,
+    /// Drawn in screen space inside a mirrored frame (the Edit window's
+    /// toolbar, laid out right to left itself): places are already where
+    /// they show, unlike the frame's layout space. Only the fit tests'
+    /// text checker reads it.
+    pub screen_space: bool,
 }
 
 impl<'a> Fb<'a> {
@@ -73,6 +78,7 @@ impl<'a> Fb<'a> {
             oy,
             order,
             mirror: false,
+            screen_space: false,
         }
     }
 

@@ -243,9 +243,10 @@ fn recordings_keep_their_file_and_poster() {
 #[test]
 fn the_writer_thread_writes_in_order() {
     let r = TempRoot::new("worker");
-    let cfg = crate::config::Config::default();
+    // History is off by default; the writer is exercised opted in.
+    let cfg = crate::config::Config { history: true, ..crate::config::Config::default() };
     let t = (2026, 10, 12, 8, 1, 2);
-    let id = record(&cfg, &r.0, ShotRec { original: img(32, 32, 1), objects: vec![arrow()], meta: meta_at(t) }).expect("on by default");
+    let id = record(&cfg, &r.0, ShotRec { original: img(32, 32, 1), objects: vec![arrow()], meta: meta_at(t) }).expect("history on");
     update(&r.0, &id, |m| m.uploaded = Some("https://u".into()));
     flush(std::time::Duration::from_secs(20));
     let e = Store::new(&r.0).get(&id).expect("written");

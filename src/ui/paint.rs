@@ -69,13 +69,13 @@ impl WTok {
         if th.dark {
             common(WTok {
                 dark: true,
-                win: hex(0x1B1C20),
-                rail: hex(0x181A1F),
-                cv: hex(0x141519),
+                win: hex(0x201D1A),
+                rail: hex(0x1C1916),
+                cv: hex(0x171410),
                 bd: rgba(0xFFFFFF, 90),
                 sep: rgba(0xFFFFFF, 80),
-                ic: hex(0xA3A7B3),
-                ich: hex(0xECEEF3),
+                ic: hex(0xA8A29A),
+                ich: hex(0xF3EFE8),
                 hv: rgba(0xFFFFFF, 60),
                 sf2: rgba(0xFFFFFF, 50),
                 ac,
@@ -83,39 +83,39 @@ impl WTok {
                 acbg_hover: acbg,
                 acrg,
                 acfg,
-                tx: hex(0xECEEF3),
-                tx2: hex(0x9296A3),
-                tx3: hex(0x6C7080),
-                er: hex(0xFF7A7A),
-                erbg: rgba(0xFF6B6B, 160),
-                errg: rgba(0xFF6B6B, 300),
-                chk1: hex(0x262830),
-                chk2: hex(0x2C2E37),
+                tx: hex(0xF3EFE8),
+                tx2: hex(0xA39C92),
+                tx3: hex(0x8A8378),
+                er: hex(0xF08A80),
+                erbg: rgba(0xE5736B, 150),
+                errg: rgba(0xE5736B, 300),
+                chk1: hex(0x2A2621),
+                chk2: hex(0x322D27),
                 rim: rgba(0xFFFFFF, 220),
-                s: [rgba(0, 260), rgba(0, 150), rgba(0, 80), rgba(0, 40)],
-                mark: rgba(0xFFC532, 280),
-                solid: hex(0xE5484D),
-                scrim: rgba(0x07080B, 450),
-                badge: rgba(0x0E0F12, 820),
-                strip: rgba(0x0E0F12, 860),
-                strip_fg: hex(0xD4D7DF),
-                tip_bg: rgba(0x0E0F12, 970),
-                tip_fg: hex(0xF2F3F6),
+                s: [rgba(0, 200), rgba(0, 100), rgba(0, 50), rgba(0, 25)],
+                mark: rgba(0xD9A05B, 280),
+                solid: hex(0xC0392B),
+                scrim: rgba(0x0D0B09, 450),
+                badge: rgba(0x171410, 820),
+                strip: rgba(0x171410, 860),
+                strip_fg: hex(0xE3DED2),
+                tip_bg: rgba(0x171410, 970),
+                tip_fg: hex(0xF3EFE8),
                 key_bg: rgba(0xFFFFFF, 120),
-                key_fg: hex(0xD4D7DF),
-                pop: rgba(0x1B1C20, 980),
+                key_fg: hex(0xE3DED2),
+                pop: rgba(0x201D1A, 980),
                 cb: rgba(0xFFFFFF, 300),
             })
         } else {
             common(WTok {
                 dark: false,
-                win: hex(0xFAFAFC),
-                rail: hex(0xF2F3F6),
-                cv: hex(0xE4E6EC),
+                win: hex(0xFBF8F2),
+                rail: hex(0xF4EFE5),
+                cv: hex(0xEAE3D5),
                 bd: rgba(0, 80),
                 sep: rgba(0, 80),
-                ic: hex(0x5F6473),
-                ich: hex(0x15171E),
+                ic: hex(0x5F5A52),
+                ich: hex(0x211D18),
                 hv: rgba(0, 60),
                 sf2: rgba(0, 40),
                 ac,
@@ -123,26 +123,26 @@ impl WTok {
                 acbg_hover: acbg,
                 acrg,
                 acfg,
-                tx: hex(0x15171E),
-                tx2: hex(0x5F6473),
-                tx3: hex(0x8A8F9C),
-                er: hex(0xC62828),
-                erbg: rgba(0xC62828, 100),
-                errg: rgba(0xC62828, 300),
-                chk1: hex(0xE9EAEF),
-                chk2: hex(0xF3F4F7),
+                tx: hex(0x211D18),
+                tx2: hex(0x5F5A52),
+                tx3: hex(0x7A7264),
+                er: hex(0xB3261E),
+                erbg: rgba(0xC0392B, 90),
+                errg: rgba(0xC0392B, 300),
+                chk1: hex(0xECE5D8),
+                chk2: hex(0xF5F0E6),
                 rim: rgba(0, 180),
-                s: [rgba(0, 140), rgba(0, 90), rgba(0, 50), rgba(0, 25)],
-                mark: rgba(0xFFC532, 450),
-                solid: hex(0xE5484D),
-                scrim: rgba(0x07080B, 300),
-                badge: rgba(0x0E0F12, 820),
-                strip: rgba(0x0E0F12, 860),
-                strip_fg: hex(0xE4E6EB),
-                tip_bg: rgba(0x0E0F12, 970),
-                tip_fg: hex(0xF2F3F6),
+                s: [rgba(0, 100), rgba(0, 60), rgba(0, 30), rgba(0, 15)],
+                mark: rgba(0xD9A05B, 400),
+                solid: hex(0xC0392B),
+                scrim: rgba(0x0D0B09, 300),
+                badge: rgba(0x171410, 820),
+                strip: rgba(0x171410, 860),
+                strip_fg: hex(0xE3DED2),
+                tip_bg: rgba(0x171410, 970),
+                tip_fg: hex(0xF3EFE8),
                 key_bg: rgba(0, 70),
-                key_fg: hex(0x3B3F4B),
+                key_fg: hex(0x3A352D),
                 pop: rgba(0xFFFFFF, 990),
                 cb: rgba(0, 300),
             })
@@ -161,7 +161,7 @@ impl WTok {
     /// The Edit window's checkerboard (darker in light mode: board 11).
     #[allow(dead_code)] // the Edit window (next)
     pub fn edit_checks(&self) -> (C4, C4) {
-        if self.dark { (self.chk1, self.chk2) } else { (hex(0xD4D7DF), hex(0xDEE1E8)) }
+        if self.dark { (self.chk1, self.chk2) } else { (hex(0xDDD5C6), hex(0xE7DFCF)) }
     }
 }
 
@@ -174,7 +174,7 @@ pub fn fill(f: &mut Fb, r: FRect, radius: f32, c: C4) {
     // (Tests: an opaque fill hides the text under it.)
     #[cfg(test)]
     if c.a == 255 {
-        crate::ui::preview::note_cover(Some(r));
+        crate::ui::preview::note_cover(Some(r), f);
     }
     f.fill_rounded(r.x as i32, r.y as i32, r.w as i32, r.h as i32, radius, c);
 }
@@ -195,7 +195,7 @@ pub fn outer_ring(f: &mut Fb, r: FRect, radius: f32, gap: f32, w: f32, c: C4) {
 /// `theme::SHADOW` (offset y, spread) in the token colors.
 pub fn shadow(f: &mut Fb, t: &WTok, r: FRect, radius: f32, k: f32, layers: &[usize]) {
     #[cfg(test)]
-    crate::ui::preview::note_cover(Some(r));
+    crate::ui::preview::note_cover(Some(r), f);
     for &i in layers.iter().rev() {
         let (dy, sp) = (crate::theme::SHADOW[i].0 * k, crate::theme::SHADOW[i].1 * k);
         let s = FRect { x: (r.x - sp).round(), y: (r.y + dy - sp).round(), w: (r.w + 2.0 * sp).round(), h: (r.h + 2.0 * sp).round() };

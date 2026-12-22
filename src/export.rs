@@ -967,6 +967,7 @@ fn spawn_upload(png: Vec<u8>, cfg: Config) -> Receiver<Result<String, String>> {
                 crate::s3::upload_now(&cfg, crate::s3::Source::Bytes(&png, &name))
             }
             crate::s3::Dest::Imgur => do_upload(&png, &cfg.upload_client_id),
+            crate::s3::Dest::None => Err(tr!("editor.upload_off").into()),
         };
         // The record's thumbnail (the deletehash came with the reply).
         if let Ok(link) = &r {

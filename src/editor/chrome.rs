@@ -69,7 +69,7 @@ pub(super) fn panel(f: &mut Fb, ui: &Ui, r: FRect, radius: f32, layers: &[usize]
 /// Shadow layers (SHADOW indices) + surface fill + 1 px inner border.
 pub fn surface(f: &mut Fb, ui: &Ui, r: FRect, radius: f32, layers: &[usize], k: f32) {
     #[cfg(test)]
-    crate::ui::preview::note_cover(Some(r));
+    crate::ui::preview::note_cover(Some(r), f);
     panel(f, ui, r, radius, layers, ui.th.surface, ui.th.border, k);
 }
 
@@ -106,6 +106,8 @@ pub fn act_icon(a: Act) -> &'static str {
             Tool::Ruler => "ruler",
         },
         Act::SaveMenu => "chevron",
+        Act::More => "more",
+        Act::CopyMenu => "ocr",
         Act::Crop => "crop",
         Act::Redact => "redact",
         Act::Freeform => "lasso",
@@ -204,14 +206,14 @@ pub struct BarState<'a> {
 }
 
 pub fn toolbar(f: &mut Fb, ui: &Ui, tb: &Toolbar, st: &BarState, k: f32) {
-    // Video mode: the bar is the setup panel (14 px corners).
+    // Video mode: the bar is the setup panel (12 px corners; the bar 10).
     if !tb.docked {
-        surface(f, ui, tb.bar, if tb.video { 14.0 } else { 12.0 }, &ALL_LAYERS, k);
+        surface(f, ui, tb.bar, if tb.video { 12.0 } else { 10.0 }, &ALL_LAYERS, k);
     }
     if let Some(pop) = tb.pop {
         // Opaque: the annotations under a popover never show through it.
         let bg = C4 { a: 255, ..ui.th.surface };
-        panel(f, ui, pop, 12.0, &ALL_LAYERS, bg, ui.th.border, k * st.pop_k);
+        panel(f, ui, pop, 10.0, &ALL_LAYERS, bg, ui.th.border, k * st.pop_k);
     }
     let kp = k * st.pop_k;
     let focus = st.pick.and_then(|p| p.focus);
@@ -814,8 +816,6 @@ fn start_button(f: &mut Fb, ui: &Ui, r: FRect, label: &str, (hovered, pressed): 
 
 fn button(f: &mut Fb, ui: &Ui, it: &Item, act: Act, (hovered, pressed): (bool, bool), st: &BarState, k: f32) {
     let th = ui.th;
-    // The Blur slot shows Invert while it is the tool (key I).
-    let act = super::toolbar::slot_act(act, st.tool);
     let r = round(it.r);
     let active = matches!(act, Act::Tool(t) if st.tool == Some(t))
         || (act == Act::Eyedrop && st.pick.is_some_and(|p| p.eyedrop))
@@ -1268,6 +1268,8 @@ pub fn act_tip(a: Act, km: &Keymap) -> (&'static str, Vec<String>) {
         Act::ObjStyle(crate::objects::CalloutStyle::Cloud) => tr!("tip.cloud"),
         Act::ObjStyle(crate::objects::CalloutStyle::Ellipse) => tr!("tip.ellipse"),
         Act::SaveMenu => tr!("tip.more_ways_to_save"),
+        Act::More => tr!("tip.more_tools"),
+        Act::CopyMenu => tr!("tip.copy_text_options"),
         Act::Crop => tr!("tip.crop"),
         Act::Redact => tr!("tip.quick_redact"),
         Act::Freeform => tr!("tip.freeform_selection"),
@@ -1657,7 +1659,7 @@ mod tests {
             fills: true,
             pick: None,
             save_menu: None,
-            slot_menu: None,
+            more_menu: None,
             copy_menu: None,
             freeform: None,
         });
@@ -1714,7 +1716,7 @@ mod tests {
                 fills: true,
                 pick: None,
                 save_menu: None,
-                slot_menu: None,
+                more_menu: None,
                 copy_menu: None,
                 freeform: Some(false),
             });
@@ -1746,7 +1748,7 @@ mod tests {
         surface(&mut Fb::new(&mut d, 60), &ui(), r, 6.0, &ALL_LAYERS, 1.0);
         let c = px(&d, 60, 30, 20);
         let exp = |v: u32| (v * 245 / 255) as i32;
-        assert!((c[0] as i32 - exp(0x1B)).abs() <= 1 && (c[2] as i32 - exp(0x20)).abs() <= 1, "{c:?}");
+        assert!((c[0] as i32 - exp(0x20)).abs() <= 1 && (c[2] as i32 - exp(0x1A)).abs() <= 1, "{c:?}");
         assert!(px(&d, 60, 10, 20)[0] > c[0] + 10, "1px inner border is lighter");
 
         let mut w = buf(60, 50, 255);
@@ -1793,7 +1795,7 @@ mod tests {
         let sr = FRect { x: 20.0, y: 20.0, w: 60.0, h: 40.0 };
         selection(&mut Fb::new(&mut d, 100), &ui(), sr, None, 1.0);
         let line = px(&d, 100, 19, 30);
-        assert!((line[0] as i32 - 0x8B).abs() <= 2 && line[2] > 240, "accent line: {line:?}");
+        assert!((line[0] as i32 - 0x93).abs() <= 2 && (line[2] as i32 - 0xC4).abs() <= 2, "accent line: {line:?}");
         assert_eq!(px(&d, 100, 20, 20)[0], 255, "handle centre is white");
     }
 

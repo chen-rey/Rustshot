@@ -682,16 +682,25 @@ pub fn complete_xml(etags: &[String]) -> String {
 
 // --- uploads from the app ---------------------------------------------------------------
 
-/// The upload destination setting.
+/// The upload destination setting. `None` is off: the default in this
+/// fork, until the user picks Imgur or S3 in Settings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dest {
+    None,
     Imgur,
     S3,
 }
 
 impl Dest {
     pub fn of(c: &Config) -> Dest {
-        if c.upload_destination.trim().eq_ignore_ascii_case("s3") { Dest::S3 } else { Dest::Imgur }
+        let v = c.upload_destination.trim();
+        if v.eq_ignore_ascii_case("s3") {
+            Dest::S3
+        } else if v.eq_ignore_ascii_case("imgur") {
+            Dest::Imgur
+        } else {
+            Dest::None
+        }
     }
 }
 

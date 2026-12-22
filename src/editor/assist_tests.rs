@@ -628,7 +628,7 @@ fn words(parts: &[HintPart]) -> String {
 #[test]
 fn hint_reads_the_keymap() {
     let km = Keymap::defaults();
-    assert_eq!(words(&hint_parts(&km, false)), "Drag to select \u{b7} Ctrl C copy \u{b7} Ctrl S save \u{b7} Esc cancel \u{b7} right-click colors".replace("Ctrl C", &chord_text("Ctrl+C")).replace("Ctrl S", &chord_text("Ctrl+S")));
+    assert_eq!(words(&hint_parts(&km, false)), "Drag to select \u{b7} Ctrl C copy \u{b7} Ctrl S save \u{b7} Esc cancel \u{b7} More: extra tools".replace("Ctrl C", &chord_text("Ctrl+C")).replace("Ctrl S", &chord_text("Ctrl+S")));
     let parts = hint_parts(&km, false);
     assert!(parts.contains(&HintPart::K(chord_text("Ctrl+C"))) && parts.contains(&HintPart::K("Esc".into())));
     assert!(words(&hint_parts(&km, true)).starts_with("Click a window or drag to select \u{b7}"));

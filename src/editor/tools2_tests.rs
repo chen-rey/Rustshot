@@ -487,8 +487,13 @@ fn new_buttons_have_tooltips_and_shortcuts() {
     assert!(crate::icon_path::ICONS.iter().any(|(n, _)| *n == "share"));
     assert!(tb.pop.is_some());
     assert_eq!(at(Act::Fill), at(Act::Size(1)) + 1, "next to the size");
-    assert_eq!(at(Act::Tool(Tool::Callout)), at(Act::Tool(Tool::Text)) + 1);
-    assert_eq!(at(Act::Tool(Tool::Counter)), at(Act::Tool(Tool::Callout)) + 1);
+    // Callout and Counter are More-menu rows now (Text ends the core
+    // tools on the bar), in that order in the menu.
+    assert_eq!(at(Act::Tool(Tool::Text)), at(Act::Tool(Tool::Marker)) + 1);
+    assert!(tb.items.iter().all(|i| i.kind != toolbar::Kind::Btn(Act::Tool(Tool::Callout)) && i.kind != toolbar::Kind::Btn(Act::Tool(Tool::Counter))), "off the bar");
+    let more: Vec<Act> = toolbar::more_menu(false, false, false).into_iter().map(|(a, _)| a).collect();
+    let pos = |a: Act| more.iter().position(|x| *x == a).unwrap();
+    assert_eq!(pos(Act::Tool(Tool::Counter)), pos(Act::Tool(Tool::Callout)) + 1, "in More, in order");
 }
 
 // ---- previews ---------------------------------------------------------------
